@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Batch CSV Prediction - Diabetes Prediction{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+    <div class="page-header text-center">
+        <h1 class="page-title">Batch Patient CSV Prediction</h1>
+        <p class="page-subtitle">Upload a CSV file containing multiple patient clinical records to perform automated bulk risk classification.</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card form-card">
+        <form action="{{ url_for('batch_predict') }}" method="POST" enctype="multipart/form-data">
+            <div class="batch-upload-box">
+                <div class="upload-icon">📂</div>
+                <h3>Select or Drag Patient CSV File</h3>
+                <p class="upload-instructions">
+                    The CSV should contain standard column headers:<br>
+                    <code>Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age</code>
+                </p>
+                <div class="file-input-wrapper">
+                    <input type="file" name="file" accept=".csv" class="form-control file-input" required>
+                </div>
+            </div>
+
+            <div class="batch-options-grid">
+                <div class="form-group">
+                    <label for="batch_model_choice"><strong>Classifier Algorithm:</strong></label>
+                    <select name="model_choice" id="batch_model_choice" class="form-select">
+                        <option value="Random Forest" selected>Random Forest Classifier</option>
+                        <option value="Logistic Regression">Logistic Regression</option>
+                        <option value="Decision Tree">Decision Tree</option>
+                        <option value="Support Vector Machine">Support Vector Machine</option>
+                    </select>
+                </div>
+                <div class="form-group text-right d-flex align-end">
+                    <button type="submit" class="btn btn-primary btn-large w-100">
+                        ⚡ Process &amp; Classify Batch
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="sample-download-section">
+            <span class="sample-text">Need a test template?</span>
+            <a href="{{ url_for('download_sample_csv') }}" class="btn btn-outline-secondary btn-sm">
+                📥 Download Sample Patients CSV (10 test rows)
+            </a>
+        </div>
+    </div>
+
+    {% if batch_results %}
+        <!-- Batch Results Display Card -->
+        <div class="card result-card mt-4">
+            <div class="card-header-flex">
+                <div>
+                    <h2>Batch Scoring Summary</h2>
+                    <p class="card-subtitle">Processed {{ batch_results.total_rows }} patient records successfully.</p>
+                </div>
+                <a href="{{ url_for('download_batch_results') }}" class="btn btn-success">
+                    📥 Download Scored Results CSV
+                </a>
+            </div>
+
+            <div class="kpi-grid mt-3">
+                <div class="kpi-card border-danger">
+                    <span class="kpi-title">Higher Risk Classified</span>
+                    <span class="kpi-value text-danger">{{ batch_results.higher_risk_count }}</span>
+                </div>
+                <div class="kpi-card border-success">
+                    <span class="kpi-title">Lower Risk Classified</span>
+                    <span class="kpi-value text-success">{{ batch_results.lower_risk_count }}</span>
+                </div>
+            </div>
+
+            <!-- Preview Table -->
+            <div class="table-responsive mt-3">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            {% for col in batch_results.columns %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in batch_results.rows[:15] %}
+                            <tr>
+                                {% for col in batch_results.columns %}
+                                    {% if col == 'Predicted_Risk' %}
+                                        <td>
+                                            {% if 'Higher' in row[col] %}
+                                                <span class="status-pill pill-danger">{{ row[col] }}</span>
+                                            {% else %}
+                                                <span class="status-pill pill-success">{{ row[col] }}</span>
+                                            {% endif %}
+                                        </td>
+                                    {% else %}
+                                        <td>{{ row[col] }}</td>
+                                    {% endif %}
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if batch_results.rows|length > 15 %}
+                <p class="table-footnote mt-2">Showing first 15 records. Download full CSV to inspect all {{ batch_results.total_rows }} rows.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

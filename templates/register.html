@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - DiaPredict Pro{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card-modern auth-card-register animate-slide-up">
+        <div class="auth-card-header text-center">
+            <div class="auth-brand-badge">
+                <span class="auth-brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7.5" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                </span>
+            </div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Preserve personal evaluation records and monitor long-term metabolic health.</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST" class="auth-form-modern">
+            <div class="auth-input-group">
+                <label for="full_name">Full Name</label>
+                <div class="input-icon-field">
+                    <span class="field-icon">👤</span>
+                    <input type="text" class="styled-input-auth" id="full_name" name="full_name" 
+                           placeholder="e.g. Sarah Jenkins" required autofocus>
+                </div>
+            </div>
+
+            <div class="auth-row-2">
+                <div class="auth-input-group">
+                    <label for="username">Username</label>
+                    <div class="input-icon-field">
+                        <span class="field-icon">🏷️</span>
+                        <input type="text" class="styled-input-auth" id="username" name="username" 
+                               placeholder="e.g. sjenkins" required>
+                    </div>
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="gender">Biological Sex <span class="text-danger">*</span></label>
+                    <select class="styled-input-auth styled-select-auth" id="gender" name="gender" required>
+                        <option value="" disabled selected>Select biological sex...</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="auth-input-group">
+                <label for="email">Email Address</label>
+                <div class="input-icon-field">
+                    <span class="field-icon">✉️</span>
+                    <input type="email" class="styled-input-auth" id="email" name="email" 
+                           placeholder="user@example.com" required>
+                </div>
+            </div>
+
+            <div class="auth-row-2">
+                <div class="auth-input-group">
+                    <label for="password">Password</label>
+                    <div class="input-icon-field">
+                        <span class="field-icon">🔒</span>
+                        <input type="password" class="styled-input-auth" id="password" name="password" 
+                               placeholder="Min 5 characters" minlength="5" required>
+                    </div>
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="input-icon-field">
+                        <span class="field-icon">🔒</span>
+                        <input type="password" class="styled-input-auth" id="confirm_password" name="confirm_password" 
+                               placeholder="Repeat password" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-action-area">
+                <button type="submit" class="btn btn-primary btn-auth-submit w-100">
+                    Complete Registration
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-card-footer text-center">
+            <p class="footer-prompt">
+                Already have an account? 
+                <a href="{{ url_for('login') }}" class="auth-accent-link"><strong>Sign In</strong></a>
+            </p>
+            <p class="footer-guest-link">
+                <a href="{{ url_for('home') }}" class="text-muted">&larr; Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

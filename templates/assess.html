@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Health Risk Calculator - DiaPredict Pro{% endblock %}
+
+{% block content %}
+<div class="container page-content-container animate-fade-in">
+    <div class="assessment-header-area text-center">
+        <span class="section-tag">Clinical Risk Stratification</span>
+        <h1 class="page-title">Patient Health Risk Calculator</h1>
+        <p class="page-subtitle">Enter clinical and laboratory measurements to receive an automated risk classification, metabolic breakdown, and personalized lifestyle protocol.</p>
+        
+        <div class="demo-buttons-bar mt-3">
+            <span class="demo-label">Quick Test Presets:</span>
+            <button type="button" class="btn btn-preset preset-green" onclick="loadLowRiskSample()">
+                🟢 Normal Profile (Female)
+            </button>
+            <button type="button" class="btn btn-preset preset-red" onclick="loadHighRiskSample()">
+                🔴 High Risk Profile (Female)
+            </button>
+            <button type="button" class="btn btn-preset preset-blue" onclick="loadMaleSample()">
+                🔵 Male Patient (Auto 0 Pregnancies)
+            </button>
+        </div>
+    </div>
+
+    <!-- Account Status Banner -->
+    <div class="assessment-card-wrapper mt-4">
+        {% if current_user %}
+            <div class="account-status-banner banner-authenticated mb-3">
+                <span>👤 Evaluating as: <strong>{{ current_user.full_name }}</strong> &bull; This evaluation will be saved date-wise in your private archive.</span>
+            </div>
+        {% else %}
+            <div class="account-status-banner banner-guest mb-3">
+                <span>Evaluating as <strong>Guest</strong>. <a href="{{ url_for('login') }}" class="alert-link">Sign In</a> or <a href="{{ url_for('register') }}" class="alert-link">Create Account</a> to permanently archive your evaluation history.</span>
+            </div>
+        {% endif %}
+
+        <!-- Clinical Non-Diagnostic Disclaimer -->
+        <div class="clinical-disclaimer-box mb-4">
+            <div class="disclaimer-icon">⚕️</div>
+            <div class="disclaimer-text">
+                <strong>Clinical Notice &bull; Machine Learning Prediction:</strong>
+                This tool estimates statistical risk using a calibrated Random Forest model based on physiological features from the Pima Indians Diabetes research cohort. It provides decision-support and lifestyle guidance, <em>not a confirmed medical diagnosis</em>. Always consult a certified physician for clinical evaluation.
+            </div>
+        </div>
+
+        <form action="{{ url_for('predict') }}" method="POST" id="assessmentForm" onsubmit="return handleFormSubmit(event)" novalidate>
+            
+            <!-- Step 1: Patient Identity & Demographics -->
+            <div class="form-section-card animate-slide-up">
+                <div class="section-step-indicator">
+                    <span class="step-badge">1</span>
+                    <h3>Patient Identity &amp; Demographics</h3>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="interactive-input-group">
+                        <label for="patient_name">
+                            <span>Full Name / Patient Name</span>
+                            <small class="text-muted">(Optional for prediction; 2–100 chars)</small>
+                        </label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="patient_name" name="patient_name" class="styled-input" 
+                                   placeholder="e.g. Sarah Jenkins" value="{{ default_name }}" autofocus>
+                        </div>
+                        <p class="field-helper-guide">Used for saving and organizing records name-wise in your archive.</p>
+                        <div class="field-error-text" id="err-patient_name"></div>
+                    </div>
+
+                    <div class="interactive-input-group">
+                        <label>Biological Sex <span class="text-danger">*</span></label>
+                        <div class="gender-pill-selector">
+                            <label class="gender-radio-label">
+                                <input type="radio" name="gender" value="Female" id="genderFemale" 
+                                       {% if default_gender == 'Female' %}checked{% endif %} onchange="handleGenderToggle()">
+                                <span class="gender-pill">👩 Female</span>
+                            </label>
+                            <label class="gender-radio-label">
+                                <input type="radio" name="gender" value="Male" id="genderMale" 
+                                       {% if default_gender == 'Male' %}checked{% endif %} onchange="handleGenderToggle()">
+                                <span class="gender-pill">👨 Male</span>
+                            </label>
+                        </div>
+                        <p class="field-helper-guide">Select biological sex. (Pima model calibrated on female cohort; locked to 0 pregnancies for males).</p>
+                        <div class="field-error-text" id="err-gender"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Primary Metabolic Biomarkers & Anthropometrics -->
+            <div class="form-section-card animate-slide-up delay-1">
+                <div class="section-step-indicator">
+                    <span class="step-badge">2</span>
+                    <h3>Primary Metabolic Biomarkers &amp; Anthropometrics</h3>
+                </div>
+
+                <div class="form-row-2">
+                    <!-- Pregnancies (Conditional for Female) -->
+                    <div class="interactive-input-group" id="pregnanciesBox">
+                        <label for="pregnancies">
+                            <span>Pregnancies</span>
+                            <small class="text-muted">(0–17)</small>
+                        </label>
+                        <input type="number" id="pregnancies" name="pregnancies" class="styled-input" min="0" max="17" value="0">
+                        <span class="field-feedback-badge" id="pregnanciesFeedback">Select biological sex above</span>
+                        <p class="field-helper-guide">Total previous pregnancies (applies to females; locked to 0 for males).</p>
+                        <div class="field-error-text" id="err-pregnancies"></div>
+                    </div>
+
+                    <!-- Plasma Glucose -->
+                    <div class="interactive-input-group">
+                        <label for="glucose">
+                            <span>Plasma Glucose (2-Hr OGTT)</span>
+                            <small class="text-muted">(1–300 mg/dL)</small>
+                        </label>
+                        <input type="number" step="0.1" min="1" max="300" id="glucose" name="glucose" class="styled-input highlight-field" 
+                               placeholder="e.g. 110" oninput="updateGlucoseBadge(this.value)" required>
+                        <span class="field-feedback-badge" id="glucoseBadge">Enter glucose</span>
+                        <p class="field-helper-guide">Glucose measured 2 hours post-oral glucose load (OGTT). Valid range: 1–300 mg/dL.</p>
+                        <div class="field-error-text" id="err-glucose"></div>
+                    </div>
+                </div>
+
+                <!-- Interactive User-Friendly BMI Calculator Surface -->
+                <div class="bmi-calculator-surface mt-3">
+                    <div class="bmi-calc-header">
+                        <div class="bmi-title-group">
+                            <span class="bmi-icon">⚖️</span>
+                            <div>
+                                <h4>Body Composition &amp; BMI Calculator</h4>
+                                <p class="bmi-subtitle">Enter your weight and height below — your Body Mass Index (BMI) is calculated automatically for the model:</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-toggle-subtle" id="bmiModeToggleBtn" onclick="toggleBmiMode()">
+                            ✏️ Enter BMI directly
+                        </button>
+                    </div>
+
+                    <!-- Auto-calculation Inputs (Weight & Height) -->
+                    <div class="bmi-calc-inputs" id="bmiAutoInputs">
+                        <div class="bmi-calc-grid">
+                            <div class="interactive-input-group mb-0">
+                                <label for="weight_kg">
+                                    <span>Weight (kg)</span>
+                                    <small class="text-muted">(20–250 kg)</small>
+                                </label>
+                                <input type="number" step="0.1" id="weight_kg" class="styled-input" 
+                                       placeholder="e.g. 70" min="20" max="250" oninput="calculateBmiFromInputs()">
+                            </div>
+                            <div class="interactive-input-group mb-0">
+                                <label for="height_cm">
+                                    <span>Height (cm)</span>
+                                    <small class="text-muted">(50–250 cm)</small>
+                                </label>
+                                <input type="number" step="0.1" id="height_cm" class="styled-input" 
+                                       placeholder="e.g. 170" min="50" max="250" oninput="calculateBmiFromInputs()">
+                            </div>
+                            <div class="bmi-result-preview-box">
+                                <span class="bmi-preview-label">Calculated BMI</span>
+                                <div class="bmi-preview-value-row">
+                                    <span class="bmi-number-display" id="bmiDisplay">—</span>
+                                    <span class="field-feedback-badge" id="bmiBadge">Enter weight &amp; height</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Direct BMI Input (Hidden by default, can be toggled) -->
+                    <div class="bmi-direct-input-wrap" id="bmiDirectInputWrap" style="display: none;">
+                        <div class="interactive-input-group mb-0">
+                            <label for="bmi_manual">
+                                <span>Direct BMI Value (kg/m²)</span>
+                                <small class="text-muted">(10.0–67.1 kg/m²)</small>
+                            </label>
+                            <input type="number" step="0.1" min="10.0" max="67.1" id="bmi_manual" class="styled-input" 
+                                   placeholder="e.g. 26.5" oninput="syncManualBmi(this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Hidden/Synchronized BMI Form Input passed to ML model -->
+                    <input type="hidden" id="bmi" name="bmi" value="" required>
+                    <div class="field-error-text" id="err-bmi"></div>
+                </div>
+            </div>
+
+            <!-- Step 3: Clinical Laboratory Measurements -->
+            <div class="form-section-card animate-slide-up delay-2">
+                <div class="section-step-indicator">
+                    <span class="step-badge">3</span>
+                    <h3>Clinical Laboratory Measurements</h3>
+                </div>
+
+                <div class="form-row-3">
+                    <!-- Blood Pressure -->
+                    <div class="interactive-input-group">
+                        <label for="blood_pressure">
+                            <span>Diastolic Blood Pressure</span>
+                            <small class="text-muted">(1–122 mm Hg)</small>
+                        </label>
+                        <input type="number" step="0.1" min="1" max="122" id="blood_pressure" name="blood_pressure" class="styled-input" 
+                               placeholder="e.g. 74" required>
+                        <span class="field-feedback-badge">Target: &lt;80 mm Hg</span>
+                        <p class="field-helper-guide">Lower reading of resting blood pressure. Valid range: 1–122 mmHg.</p>
+                        <div class="field-error-text" id="err-blood_pressure"></div>
+                    </div>
+
+                    <!-- Serum Insulin -->
+                    <div class="interactive-input-group">
+                        <label for="insulin">
+                            <span>2-Hr Serum Insulin (μU/mL)</span>
+                            <small class="text-muted">(1–846, or 0)</small>
+                        </label>
+                        <input type="number" step="0.1" min="0" max="846" id="insulin" name="insulin" class="styled-input" 
+                               placeholder="e.g. 85 (or 0)">
+                        <span class="field-feedback-badge">0 = Auto-imputed</span>
+                        <p class="field-helper-guide">Insulin 2 hours post-load. Valid range: 1–846 μU/mL (enter 0 if unmeasured).</p>
+                        <div class="field-error-text" id="err-insulin"></div>
+                    </div>
+
+                    <!-- Skinfold Thickness -->
+                    <div class="interactive-input-group">
+                        <label for="skin_thickness">
+                            <span>Triceps Skinfold (mm)</span>
+                            <small class="text-muted">(1–99, or 0)</small>
+                        </label>
+                        <input type="number" step="0.1" min="0" max="99" id="skin_thickness" name="skin_thickness" class="styled-input" 
+                               placeholder="e.g. 24 (or 0)">
+                        <span class="field-feedback-badge">0 = Auto-imputed</span>
+                        <p class="field-helper-guide">Triceps caliper reading in mm. Valid range: 1–99 mm (enter 0 if unmeasured).</p>
+                        <div class="field-error-text" id="err-skin_thickness"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Age & Hereditary Predisposition -->
+            <div class="form-section-card animate-slide-up delay-3">
+                <div class="section-step-indicator">
+                    <span class="step-badge">4</span>
+                    <h3>Age &amp; Hereditary Predisposition</h3>
+                </div>
+
+                <div class="form-row-2">
+                    <!-- Patient Age -->
+                    <div class="interactive-input-group">
+                        <label for="age">
+                            <span>Patient Age (Completed Years)</span>
+                            <small class="text-muted">(21–81 calibration cohort)</small>
+                        </label>
+                        <input type="number" id="age" name="age" class="styled-input" min="21" max="81" placeholder="e.g. 36" required>
+                        <p class="field-helper-guide">Completed years of age. Pima study validation cohort: 21–81 years.</p>
+                        <div class="field-error-text" id="err-age"></div>
+                    </div>
+
+                    <!-- DPF Score Summary Preview -->
+                    <div class="interactive-input-group">
+                        <label>
+                            <span>Calculated Hereditary Risk Score (DPF)</span>
+                            <small class="text-muted">(0.08–2.42)</small>
+                        </label>
+                        <div class="dpf-score-display-card">
+                            <div class="dpf-score-number-wrap">
+                                <span class="dpf-score-val" id="dpfScoreDisplay">0.45</span>
+                                <span class="field-feedback-badge badge-warning-chip" id="pedigreeBadge">
+                                    🟡 Average Baseline (0.45)
+                                </span>
+                            </div>
+                            <p class="dpf-calc-note" id="dpfReasonNote">Derived automatically from your answers to the family questionnaire below.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family Diabetes Questionnaire (Questions for DPF) -->
+                <div class="dpf-questionnaire-card mt-3">
+                    <div class="dpf-question-header">
+                        <div class="dpf-header-left">
+                            <span class="dpf-header-icon">🧬</span>
+                            <div>
+                                <h4>Family Diabetes History Questionnaire</h4>
+                                <p class="dpf-header-subtitle">Which biological relatives have been diagnosed with diabetes? (Select all that apply):</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-toggle-subtle" id="dpfManualToggleBtn" onclick="toggleDpfManualMode()">
+                            ✏️ Enter custom score
+                        </button>
+                    </div>
+
+                    <!-- Guided Interactive Questions Grid -->
+                    <div class="family-relatives-grid" id="familyRelativesGrid">
+                        <!-- Mother -->
+                        <label class="relative-choice-card" id="card-rel-mother">
+                            <input type="checkbox" class="rel-checkbox" id="rel_mother" onchange="calculateDpfFromQuestions()">
+                            <span class="rel-card-inner">
+                                <span class="rel-avatar">👩</span>
+                                <span class="rel-info">
+                                    <strong class="rel-name">Mother</strong>
+                                    <small class="rel-degree">1st-Degree Relative</small>
+                                </span>
+                                <span class="rel-check-indicator">✓</span>
+                            </span>
+                        </label>
+
+                        <!-- Father -->
+                        <label class="relative-choice-card" id="card-rel-father">
+                            <input type="checkbox" class="rel-checkbox" id="rel_father" onchange="calculateDpfFromQuestions()">
+                            <span class="rel-card-inner">
+                                <span class="rel-avatar">👨</span>
+                                <span class="rel-info">
+                                    <strong class="rel-name">Father</strong>
+                                    <small class="rel-degree">1st-Degree Relative</small>
+                                </span>
+                                <span class="rel-check-indicator">✓</span>
+                            </span>
+                        </label>
+
+                        <!-- Siblings -->
+                        <label class="relative-choice-card" id="card-rel-sibling">
+                            <input type="checkbox" class="rel-checkbox" id="rel_sibling" onchange="calculateDpfFromQuestions()">
+                            <span class="rel-card-inner">
+                                <span class="rel-avatar">👫</span>
+                                <span class="rel-info">
+                                    <strong class="rel-name">Sibling(s)</strong>
+                                    <small class="rel-degree">Brother or Sister</small>
+                                </span>
+                                <span class="rel-check-indicator">✓</span>
+                            </span>
+                        </label>
+
+                        <!-- Grandparents / Aunts / Uncles -->
+                        <label class="relative-choice-card" id="card-rel-distant">
+                            <input type="checkbox" class="rel-checkbox" id="rel_distant" onchange="calculateDpfFromQuestions()">
+                            <span class="rel-card-inner">
+                                <span class="rel-avatar">👴👵</span>
+                                <span class="rel-info">
+                                    <strong class="rel-name">Grandparent / Aunt / Uncle</strong>
+                                    <small class="rel-degree">2nd-Degree Relatives</small>
+                                </span>
+                                <span class="rel-check-indicator">✓</span>
+                            </span>
+                        </label>
+
+                        <!-- No Family History -->
+                        <label class="relative-choice-card is-selected" id="card-rel-none">
+                            <input type="checkbox" class="rel-checkbox" id="rel_none" checked onchange="handleNoFamilyHistoryToggle(this)">
+                            <span class="rel-card-inner">
+                                <span class="rel-avatar">🛡️</span>
+                                <span class="rel-info">
+                                    <strong class="rel-name">No Family History</strong>
+                                    <small class="rel-degree">No known relatives diagnosed</small>
+                                </span>
+                                <span class="rel-check-indicator">✓</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Direct Manual Score Input (Hidden by default) -->
+                    <div class="dpf-manual-input-box mt-3" id="dpfManualBox" style="display: none;">
+                        <label for="pedigree_manual">
+                            <span>Direct DPF Genetic Score</span>
+                            <small class="text-muted">(0.08–2.42)</small>
+                        </label>
+                        <input type="number" step="0.001" min="0.08" max="2.42" id="pedigree_manual" 
+                               class="styled-input" placeholder="e.g. 0.45" oninput="syncManualDpf(this.value)">
+                    </div>
+
+                    <!-- Hidden Form Input submitted to Flask / ML model -->
+                    <input type="hidden" id="pedigree" name="pedigree" value="0.15" required>
+                    <div class="field-error-text" id="err-pedigree"></div>
+                </div>
+            </div>
+
+            <!-- Submit Button Area -->
+            <div class="form-action-area text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-submit-assessment" id="submitAssessmentBtn">
+                    <span class="btn-text">⚡ Calculate Risk &amp; Generate Clinical Plan</span>
+                </button>
+                <p class="privacy-note mt-2">
+                    🔒 Calibrated Random Forest Engine &bull; Zero Data Leakage &bull; Private &amp; Secure
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- ANIMATED SCANNING MODAL OVERLAY                -->
+<!-- ============================================== -->
+<div class="analyzing-overlay" id="analyzingOverlay">
+    <div class="analyzing-modal">
+        <div class="scanning-pulse-ring">
+            <div class="pulse-icon-heartbeat">💓</div>
+        </div>
+        <h3 class="analyzing-title">Analyzing Clinical Biomarkers...</h3>
+        <p class="analyzing-status" id="analyzingStatusText">Ingesting clinical measurements &amp; demographic profile...</p>
+        
+        <div class="analyzing-progress-bar">
+            <div class="progress-bar-inner" id="analyzingProgressBar"></div>
+        </div>
+        <span class="analyzing-badge">Random Forest Engine &bull; Zero Data Leakage</span>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}DiaPredict Pro - Clinical Diabetes Risk &amp; Health Intelligence Platform{% endblock %}
+
+{% block content %}
+<!-- ============================================== -->
+<!-- 1. HERO & WELCOME SECTION                      -->
+<!-- ============================================== -->
+<section class="hero-section">
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-badge animate-fade-in">
+                <span class="badge-dot"></span>
+                <span>Clinical Machine Learning &bull; Metabolic Health Intelligence</span>
+            </div>
+            
+            <h1 class="hero-title animate-slide-up">
+                Predict, Understand &amp; Prevent <span class="gradient-text">Diabetes Risk</span>
+            </h1>
+            
+            <p class="hero-description animate-slide-up delay-1">
+                DiaPredict Pro analyzes key physiological biomarkers—including plasma glucose, BMI, and metabolic indicators—to deliver instant risk stratification, evidence-based nutrition protocols, and actionable post-meal movement guidelines.
+            </p>
+
+            <div class="hero-cta-group animate-slide-up delay-2">
+                <a href="{{ url_for('assess') }}" class="btn btn-primary btn-hero">
+                    <span class="btn-icon">⚡</span> Start Free Risk Assessment
+                </a>
+                <a href="#prevention-guide" class="btn btn-outline btn-hero">
+                    <span class="btn-icon">🥗</span> Prevention Guidelines
+                </a>
+            </div>
+
+            <div class="hero-stats-row animate-slide-up delay-3">
+                <div class="stat-pill">
+                    <span class="stat-value">Zero</span>
+                    <span class="stat-label">Data Leakage</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-value">Random Forest</span>
+                    <span class="stat-label">Production Engine</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-value">Instant</span>
+                    <span class="stat-label">Personalized Protocol</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual animate-float">
+            <div class="interactive-hero-card">
+                <div class="hero-card-header">
+                    <span class="pulse-indicator"></span>
+                    <span class="hero-card-status">Live Biomarker Telemetry</span>
+                </div>
+                <div class="biomarker-preview-list">
+                    <div class="biomarker-chip">
+                        <span class="chip-name">Plasma Glucose</span>
+                        <span class="chip-status status-optimal">70–140 mg/dL Normal</span>
+                    </div>
+                    <div class="biomarker-chip">
+                        <span class="chip-name">Body Mass Index</span>
+                        <span class="chip-status status-warning">18.5–24.9 Healthy Target</span>
+                    </div>
+                    <div class="biomarker-chip">
+                        <span class="chip-name">Post-Meal Walking</span>
+                        <span class="chip-status status-optimal">-30% Glucose Spike</span>
+                    </div>
+                </div>
+                <div class="hero-card-cta mt-3 text-center">
+                    <a href="{{ url_for('assess') }}" class="btn btn-primary btn-sm w-100">
+                        ⚡ Check Your Parameters
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================== -->
+<!-- 2. WHAT OUR PLATFORM DOES                      -->
+<!-- ============================================== -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-title-wrap text-center">
+            <span class="section-tag">What DiaPredict Does</span>
+            <h2 class="section-heading">Comprehensive Clinical Risk Intelligence</h2>
+            <p class="section-subheading">From biomarker ingestion to physician consultation guides, our platform empowers proactive health decisions.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon icon-bg-blue">🎯</div>
+                <h3>Precision Risk Scoring</h3>
+                <p>Calculates statistically calibrated risk percentages based on validated clinical parameters, avoiding naive rule-based guesses.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-bg-green">🥗</div>
+                <h3>Custom Nutrition Blueprint</h3>
+                <p>Generates tailored low-glycemic dietary substitutions, soluble fiber targets, and actionable lists of foods to prioritize or strictly avoid.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-bg-purple">🏃</div>
+                <h3>Muscle Glucose Clearance</h3>
+                <p>Prescribes targeted post-meal movement protocols that activate skeletal muscle GLUT4 glucose uptake independent of insulin demand.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-bg-amber">🔒</div>
+                <h3>Name-Wise Patient Telemetry</h3>
+                <p>Archived securely by patient name. Seamlessly migrate guest evaluations into permanent accounts upon login.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================== -->
+<!-- 3. ANIMATED DIABETES PREVENTION PILLARS        -->
+<!-- ============================================== -->
+<section class="prevention-section" id="prevention-guide">
+    <div class="container">
+        <div class="section-title-wrap text-center">
+            <span class="section-tag">Evidence-Based Medicine</span>
+            <h2 class="section-heading">4 Core Pillars to Lower &amp; Prevent Diabetes</h2>
+            <p class="section-subheading">Clinically validated lifestyle interventions that dramatically improve insulin sensitivity.</p>
+        </div>
+
+        <div class="prevention-cards-grid">
+            <!-- Pillar 1 -->
+            <div class="prevention-card card-pulse-1">
+                <div class="pillar-number">01</div>
+                <div class="pillar-icon">🥗</div>
+                <h4>Glycemic Index &amp; Soluble Fiber</h4>
+                <p>Swap refined carbohydrates (white bread, white rice) for slow-digesting complex carbs (quinoa, oats, lentils). Aim for 30–35g daily soluble fiber to slow glucose absorption.</p>
+                <div class="pillar-badge">Low-GI Nutrition</div>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="prevention-card card-pulse-2">
+                <div class="pillar-number">02</div>
+                <div class="pillar-icon">🚶</div>
+                <h4>10-Min Post-Meal Walking</h4>
+                <p>A brief 10 to 15-minute walk within 30 minutes after major meals triggers muscular contraction, absorbing circulating blood glucose directly without extra insulin.</p>
+                <div class="pillar-badge">-30% Postprandial Peak</div>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="prevention-card card-pulse-3">
+                <div class="pillar-number">03</div>
+                <div class="pillar-icon">💧</div>
+                <h4>Hydration &amp; Renal Clearance</h4>
+                <p>Drinking 2.5 to 3 liters of water daily supports the kidneys in excreting excess blood glucose via urine and mitigates cellular dehydration caused by elevated osmolarity.</p>
+                <div class="pillar-badge">Cellular Hydration</div>
+            </div>
+
+            <!-- Pillar 4 -->
+            <div class="prevention-card card-pulse-4">
+                <div class="pillar-number">04</div>
+                <div class="pillar-icon">😴</div>
+                <h4>Sleep &amp; Cortisol Regulation</h4>
+                <p>Poor sleep stimulates cortisol and adrenaline, causing the liver to release stored glucose. Aim for 7–8 hours of restorative sleep to restore daytime insulin sensitivity.</p>
+                <div class="pillar-badge">Stress &amp; Cortisol</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================== -->
+<!-- 4. CALL TO ACTION BANNER                       -->
+<!-- ============================================== -->
+<section class="cta-banner-section">
+    <div class="container">
+        <div class="cta-banner-card text-center">
+            <span class="cta-mini-tag">Take Control of Your Health</span>
+            <h2 class="cta-title">Ready to Evaluate Your Metabolic Risk Profile?</h2>
+            <p class="cta-text">Enter your clinical parameters in our dedicated 2-minute interactive calculator to get instant risk percentages and an actionable nutrition plan.</p>
+            <div class="cta-action-btn-wrap">
+                <a href="{{ url_for('assess') }}" class="btn btn-primary btn-hero">
+                    ⚡ Start Free Risk Assessment Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

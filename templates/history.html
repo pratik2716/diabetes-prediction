@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Evaluation Archive &amp; Risk History - DiaPredict Pro{% endblock %}
+
+{% block content %}
+<div class="container page-content-container">
+    
+    <!-- Archive Header Card -->
+    <div class="archive-header-card">
+        <div class="archive-title-area">
+            <span class="section-tag">Clinical History</span>
+            <h1 class="archive-title">Patient Evaluation Records &amp; Risk Analytics</h1>
+            <p class="archive-subtitle">
+                {% if current_user %}
+                    Archived under patient profile: <strong>{{ current_user.full_name }}</strong> (<code>{{ current_user.email }}</code>). Every evaluation is saved date-wise in your private account.
+                {% else %}
+                    Evaluating under guest session. <a href="{{ url_for('login') }}" class="link-styled">Sign In</a> or <a href="{{ url_for('register') }}" class="link-styled">Create Account</a> to permanently archive your evaluations.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="archive-actions-toolbar">
+            <form method="GET" action="{{ url_for('history') }}" class="search-filter-box">
+                <input type="text" name="search" class="search-input-field" 
+                       placeholder="Search by Patient Name, Risk, or Date..." 
+                       value="{{ search_query or '' }}">
+                <button type="submit" class="btn btn-primary btn-search">Filter</button>
+                {% if search_query %}
+                    <a href="{{ url_for('history') }}" class="btn btn-ghost btn-sm">Reset</a>
+                {% endif %}
+            </form>
+
+            <div class="toolbar-btn-group">
+                <a href="{{ url_for('assess') }}" class="btn btn-primary btn-sm">
+                    ➕ New Evaluation
+                </a>
+                {% if history %}
+                    <form action="{{ url_for('clear_history') }}" method="POST" onsubmit="return confirm('Permanently remove all evaluation records?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            🗑️ Clear All
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if history %}
+        <!-- ============================================== -->
+        <!-- KPI METRICS SUMMARY OVERVIEW                   -->
+        <!-- ============================================== -->
+        <div class="user-analytics-kpi-grid mt-4">
+            <div class="user-kpi-card card-blue">
+                <div class="kpi-icon-wrap">📋</div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Total Saved Records</span>
+                    <h2 class="kpi-number">{{ analytics.total }}</h2>
+                    <span class="kpi-meta">Saved Date-Wise</span>
+                </div>
+            </div>
+
+            <div class="user-kpi-card card-red">
+                <div class="kpi-icon-wrap">⚠️</div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Higher Risk Outcomes</span>
+                    <h2 class="kpi-number text-danger">{{ analytics.high_risk }}</h2>
+                    <span class="kpi-meta">{{ analytics.high_risk_pct }}% of all evaluations</span>
+                </div>
+            </div>
+
+            <div class="user-kpi-card card-green">
+                <div class="kpi-icon-wrap">🛡️</div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Lower Risk Outcomes</span>
+                    <h2 class="kpi-number text-success">{{ analytics.low_risk }}</h2>
+                    <span class="kpi-meta">{{ analytics.low_risk_pct }}% of all evaluations</span>
+                </div>
+            </div>
+
+            <div class="user-kpi-card card-purple">
+                <div class="kpi-icon-wrap">🩸</div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Average Glucose</span>
+                    <h2 class="kpi-number">{{ analytics.avg_glucose }} <small class="unit-text">mg/dL</small></h2>
+                    <span class="kpi-meta">Target: &lt;140 mg/dL</span>
+                </div>
+            </div>
+
+            <div class="user-kpi-card card-amber">
+                <div class="kpi-icon-wrap">⚖️</div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Average Body Mass (BMI)</span>
+                    <h2 class="kpi-number">{{ analytics.avg_bmi }} <small class="unit-text">kg/m²</small></h2>
+                    <span class="kpi-meta">Target: 18.5 – 24.9</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VISUAL CHARTS SECTION (HIGH RISK VS LOW RISK)  -->
+        <!-- ============================================== -->
+        <div class="user-visual-charts-grid mt-4">
+            
+            <!-- Chart 1: High Risk vs Low Risk Donut Chart -->
+            <div class="card chart-surface-card">
+                <div class="chart-header-block">
+                    <div>
+                        <h3 class="chart-card-title">Risk Classification Proportions</h3>
+                        <p class="chart-card-subtitle">Distribution of Higher vs. Lower predicted diabetes risk</p>
+                    </div>
+                    <span class="chart-live-badge">Live Analytics</span>
+                </div>
+
+                <div class="chart-body-donut">
+                    <div class="donut-canvas-wrap">
+                        <canvas id="userRiskDonutChart"></canvas>
+                    </div>
+                    <div class="donut-summary-legend">
+                        <div class="legend-row">
+                            <span class="legend-dot dot-danger"></span>
+                            <span class="legend-text">Higher Predicted Risk:</span>
+                            <strong class="text-danger">{{ analytics.high_risk }} ({{ analytics.high_risk_pct }}%)</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-dot dot-success"></span>
+                            <span class="legend-text">Lower Predicted Risk:</span>
+                            <strong class="text-success">{{ analytics.low_risk }} ({{ analytics.low_risk_pct }}%)</strong>
+                        </div>
+                        <p class="donut-clinical-note mt-3">
+                            💡 Continuous risk monitoring over time helps detect early shifts in metabolic markers.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Date-Wise Biomarker Evolution Timeline -->
+            <div class="card chart-surface-card">
+                <div class="chart-header-block">
+                    <div>
+                        <h3 class="chart-card-title">Date-Wise Biomarker Evolution</h3>
+                        <p class="chart-card-subtitle">Tracking Plasma Glucose and Body Mass Index (BMI) across evaluation dates</p>
+                    </div>
+                    <span class="chart-live-badge">Timeline</span>
+                </div>
+
+                <div class="chart-body-timeline">
+                    <canvas id="userBiomarkerTimelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- DATE-WISE PATIENT EVALUATIONS TABLE            -->
+        <!-- ============================================== -->
+        <div class="card history-table-card mt-4">
+            <div class="table-card-topbar">
+                <h3 class="table-card-title">Chronological Evaluation Archive</h3>
+                <span class="table-counter-pill">{{ history|length }} record(s)</span>
+            </div>
+
+            <div class="table-scroll-container">
+                <table class="clean-table history-table">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Patient Name</th>
+                            <th>Date &amp; Time</th>
+                            <th>Sex</th>
+                            <th>Age</th>
+                            <th>Glucose</th>
+                            <th>BP</th>
+                            <th>BMI</th>
+                            <th>Pedigree (DPF)</th>
+                            <th>Risk Outcome</th>
+                            <th>Probability</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in history %}
+                            <tr>
+                                <td><span class="id-tag">#{{ row.id }}</span></td>
+                                <td>
+                                    <div class="patient-name-cell">
+                                        <span class="patient-icon">👤</span>
+                                        <strong>{{ row.patient_name }}</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="datetime-cell">
+                                        <span class="date-icon">📅</span>
+                                        <span class="datetime-string">{{ row.date_time }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="sex-badge {% if row.gender == 'Male' %}sex-male{% else %}sex-female{% endif %}">
+                                        {{ row.gender }}
+                                    </span>
+                                </td>
+                                <td>{{ row.age }} yrs</td>
+                                <td>
+                                    <span class="biomarker-val {% if row.glucose >= 140 %}val-high{% endif %}">
+                                        <strong>{{ row.glucose }}</strong> mg/dL
+                                    </span>
+                                </td>
+                                <td>{{ row.blood_pressure }}</td>
+                                <td>
+                                    <span class="biomarker-val {% if row.bmi >= 30 %}val-high{% endif %}">
+                                        <strong>{{ row.bmi }}</strong>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="pedigree-val-pill" title="Diabetes Pedigree Function">
+                                        🧬 {{ row.pedigree }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if row.prediction == 1 %}
+                                        <span class="badge-status badge-status-danger">Higher Risk</span>
+                                    {% else %}
+                                        <span class="badge-status badge-status-success">Lower Risk</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="probability-chip {% if row.prediction == 1 %}prob-danger{% else %}prob-success{% endif %}">
+                                        {{ row.probability }}%
+                                    </div>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('delete_history_item', record_id=row.id) }}" method="POST" onsubmit="return confirm('Remove evaluation for {{ row.patient_name }}?');">
+                                        <button type="submit" class="btn-delete-row" title="Delete record">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty State When No Records Exist -->
+        <div class="empty-archive-state mt-4">
+            <div class="empty-icon-large">📋</div>
+            <h3>No Evaluation Records Stored</h3>
+            <p class="text-muted">You haven't performed any risk assessments yet. Complete a patient risk evaluation to view your date-wise health analytics and charts.</p>
+            <a href="{{ url_for('assess') }}" class="btn btn-primary mt-3">Start Risk Evaluation</a>
+        </div>
+    {% endif %}
+
+</div>
+
+{% if history %}
+<!-- ============================================== -->
+<!-- CHART.JS INITIALIZATION FOR USER CHARTS        -->
+<!-- ============================================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. High Risk vs Low Risk Donut Chart
+        const ctxDonut = document.getElementById('userRiskDonutChart');
+        if (ctxDonut) {
+            new Chart(ctxDonut.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Higher Risk', 'Lower Risk'],
+                    datasets: [{
+                        data: [{{ analytics.high_risk }}, {{ analytics.low_risk }}],
+                        backgroundColor: ['#ef4444', '#10b981'],
+                        borderColor: ['#ffffff', '#ffffff'],
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = {{ analytics.total }};
+                                    const val = context.parsed;
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                    return ` ${context.label}: ${val} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Date-Wise Biomarker Evolution Line Chart
+        const ctxTimeline = document.getElementById('userBiomarkerTimelineChart');
+        if (ctxTimeline) {
+            const labels = {{ analytics.timeline_labels|tojson }};
+            const glucoseData = {{ analytics.timeline_glucose|tojson }};
+            const bmiData = {{ analytics.timeline_bmi|tojson }};
+
+            new Chart(ctxTimeline.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Plasma Glucose (mg/dL)',
+                            data: glucoseData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#3b82f6',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Body Mass Index (BMI)',
+                            data: bmiData,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { family: "'Plus Jakarta Sans', sans-serif", weight: 600, size: 12 },
+                                usePointStyle: true,
+                                padding: 16
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+                                maxRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 8
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Glucose (mg/dL)',
+                                font: { weight: 600, size: 11 }
+                            },
+                            suggestedMin: 60,
+                            suggestedMax: 200,
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'BMI (kg/m²)',
+                                font: { weight: 600, size: 11 }
+                            },
+                            suggestedMin: 15,
+                            suggestedMax: 45,
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+.venv/
+.env
+
+# Runtime SQLite database
+*.db
+*.sqlite*
+
+# Microsoft Office temporary lock files
+~$*
+
+# Scratch, assistant & draft files
+.sixth/
+scratch/
+project_specification_from_chatgpt.md
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

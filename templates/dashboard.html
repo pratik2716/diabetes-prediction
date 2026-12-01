@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Model Telemetry & Benchmark Dashboard - DiaPredict Pro{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+    <div class="page-header text-center">
+        <h1 class="page-title">Clinical Machine Learning Telemetry &amp; Benchmark Dashboard</h1>
+        <p class="page-subtitle">Comparative model performance metrics, feature importance rankings, and clinical database telemetry.</p>
+    </div>
+
+    <!-- Live System Telemetry KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-title">Total Evaluations Logged</span>
+            <span class="kpi-value">{{ db_stats.total_predictions }}</span>
+            <span class="kpi-subtext">Archived in Database</span>
+        </div>
+        <div class="kpi-card border-danger">
+            <span class="kpi-title">Higher Predicted Risk</span>
+            <span class="kpi-value text-danger">{{ db_stats.higher_risk_count }}</span>
+            <span class="kpi-subtext">{{ db_stats.higher_risk_pct }}% of cohort</span>
+        </div>
+        <div class="kpi-card border-success">
+            <span class="kpi-title">Lower Predicted Risk</span>
+            <span class="kpi-value text-success">{{ db_stats.lower_risk_count }}</span>
+            <span class="kpi-subtext">{{ db_stats.lower_risk_pct }}% of cohort</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-title">Cohort Mean Glucose</span>
+            <span class="kpi-value">{{ db_stats.avg_glucose }}</span>
+            <span class="kpi-subtext">mg/dL evaluated</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-title">Cohort Mean BMI</span>
+            <span class="kpi-value">{{ db_stats.avg_bmi }}</span>
+            <span class="kpi-subtext">kg/m² evaluated</span>
+        </div>
+    </div>
+
+    <!-- Model Comparison Table -->
+    <div class="card comparison-card">
+        <div class="card-header-flex">
+            <div>
+                <h2 class="card-title">Multi-Algorithm Performance Benchmark (Unseen Holdout Split)</h2>
+                <p class="card-subtitle">Evaluated on 154 unseen test samples (20% stratified holdout split). Zero data leakage.</p>
+            </div>
+            <span class="badge-recommended">⭐ Production Model: {{ metrics.best_model }}</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table benchmark-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall (Sensitivity)</th>
+                        <th>F1-Score</th>
+                        <th>ROC-AUC</th>
+                        <th>Confusion Matrix (TN / FP / FN / TP)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for name, m in metrics.models.items() %}
+                        <tr class="{% if name == metrics.best_model %}row-highlight{% endif %}">
+                            <td>
+                                <strong>{{ name }}</strong>
+                                {% if name == metrics.best_model %}
+                                    <span class="star-pill">Recommended</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="metric-score">{{ m.accuracy }}%</span></td>
+                            <td>{{ m.precision }}%</td>
+                            <td>
+                                <span class="metric-score {% if m.recall >= 65 %}text-success{% endif %}">
+                                    {{ m.recall }}%
+                                </span>
+                            </td>
+                            <td><strong>{{ m.f1_score }}%</strong></td>
+                            <td><span class="metric-score text-primary">{{ m.roc_auc }}%</span></td>
+                            <td class="font-mono">
+                                TN:{{ m.confusion_matrix.tn }} | FP:{{ m.confusion_matrix.fp }} | FN:{{ m.confusion_matrix.fn }} | TP:{{ m.confusion_matrix.tp }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footnote mt-2">
+            <p><strong>Clinical Diagnostic Rationale:</strong> In medical screening applications, <em>Recall/Sensitivity</em> measures the proportion of actual diabetic cases correctly identified. High recall minimizes false negatives (undetected risk).</p>
+        </div>
+    </div>
+
+    <!-- Visual Charts Grid -->
+    <div class="charts-grid">
+        <!-- Model Comparison Bar Chart -->
+        <div class="card chart-card">
+            <h3 class="chart-title">Model Metric Comparison Across Algorithms</h3>
+            <div class="chart-wrapper">
+                <canvas id="modelComparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Feature Importance Horizontal Bar Chart -->
+        <div class="card chart-card">
+            <h3 class="chart-title">Biomarker Feature Importance Weights</h3>
+            <p class="chart-subtitle">Relative importance of each clinical parameter in determining metabolic risk:</p>
+            <div class="chart-wrapper">
+                <canvas id="featureImportanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Preprocessing Audit Card -->
+    <div class="card audit-card">
+        <h3 class="card-title">Dataset &amp; Preprocessing Telemetry</h3>
+        <div class="audit-grid">
+            <div class="audit-item">
+                <span class="audit-label">Training Dataset:</span>
+                <span class="audit-value">{{ metrics.dataset_summary.total_samples }} records (Pima Indians Clinical Cohort)</span>
+            </div>
+            <div class="audit-item">
+                <span class="audit-label">Validation Protocol:</span>
+                <span class="audit-value">80% Train ({{ metrics.dataset_summary.train_samples }}) / 20% Holdout Test ({{ metrics.dataset_summary.test_samples }})</span>
+            </div>
+            <div class="audit-item">
+                <span class="audit-label">Class Prevalence:</span>
+                <span class="audit-value">Non-Diabetic: {{ metrics.dataset_summary.outcome_0_count }} (65.1%) | Diabetic: {{ metrics.dataset_summary.outcome_1_count }} (34.9%)</span>
+            </div>
+            <div class="audit-item">
+                <span class="audit-label">Physiological Zero Imputation:</span>
+                <span class="audit-value">
+                    Insulin: {{ metrics.zero_replacement_stats.Insulin }} | Skinfold: {{ metrics.zero_replacement_stats.SkinThickness }} | BP: {{ metrics.zero_replacement_stats.BloodPressure }} | BMI: {{ metrics.zero_replacement_stats.BMI }} | Glucose: {{ metrics.zero_replacement_stats.Glucose }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // 1. Model Comparison Chart
+    const modelData = {{ metrics.models | tojson }};
+    const modelLabels = Object.keys(modelData);
+    const accuracyData = modelLabels.map(m => modelData[m].accuracy);
+    const recallData = modelLabels.map(m => modelData[m].recall);
+    const rocAucData = modelLabels.map(m => modelData[m].roc_auc);
+
+    const ctxModel = document.getElementById('modelComparisonChart').getContext('2d');
+    new Chart(ctxModel, {
+        type: 'bar',
+        data: {
+            labels: modelLabels,
+            datasets: [
+                {
+                    label: 'Accuracy (%)',
+                    data: accuracyData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.75)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'Recall (%)',
+                    data: recallData,
+                    backgroundColor: 'rgba(255, 159, 64, 0.75)',
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'ROC-AUC (%)',
+                    data: rocAucData,
+                    backgroundColor: 'rgba(75, 192, 192, 0.75)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: { display: true, text: 'Percentage (%)' }
+                }
+            }
+        }
+    });
+
+    // 2. Feature Importance Horizontal Bar Chart
+    const featureData = {{ metrics.feature_importance | tojson }};
+    const featLabels = Object.keys(featureData);
+    const featValues = Object.values(featureData);
+
+    const ctxFeat = document.getElementById('featureImportanceChart').getContext('2d');
+    new Chart(ctxFeat, {
+        type: 'bar',
+        data: {
+            labels: featLabels,
+            datasets: [{
+                label: 'Relative Weight (%)',
+                data: featValues,
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(249, 115, 22, 0.8)',
+                    'rgba(234, 179, 8, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(6, 182, 212, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                    'rgba(107, 114, 128, 0.8)'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 45,
+                    title: { display: true, text: 'Importance Percentage (%)' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

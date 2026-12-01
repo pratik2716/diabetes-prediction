@@ -1,0 +1,1360 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if active_topic == 'dashboard' %}Visual Dashboard - DiaPredict Pro
+    {% elif active_topic == 'explorer' %}Universal Any Data Explorer - DiaPredict Pro
+    {% elif active_topic == 'users' %}User Accounts Database - DiaPredict Pro
+    {% elif active_topic == 'user_evals' %}User Evaluations Archive - DiaPredict Pro
+    {% elif active_topic == 'guest_evals' %}Guest Evaluations Archive - DiaPredict Pro
+    {% elif active_topic == 'benchmarks' %}ML Performance Benchmarks - DiaPredict Pro
+    {% elif active_topic == 'settings' %}Administrator Settings - DiaPredict Pro
+    {% elif active_topic == 'exports' %}Data Export Center - DiaPredict Pro
+    {% else %}Admin Command Center - DiaPredict Pro{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+
+    <!-- ============================================== -->
+    <!-- SIDE DASHBOARD NAVIGATION PANEL (SIDEBAR)      -->
+    <!-- ============================================== -->
+    <aside class="admin-side-dashboard" id="adminSidebar">
+        <!-- Sidebar Brand & Identity -->
+        <div class="side-dashboard-header">
+            <div class="side-brand-badge">
+                <span class="side-brand-icon">🛡️</span>
+                <div>
+                    <h3 class="side-brand-title">Admin Command</h3>
+                    <span class="side-brand-subtitle">Topic-Wise Clinical Data Management</span>
+                </div>
+            </div>
+            <div class="admin-user-pill">
+                <span class="status-dot"></span>
+                <span class="admin-name-text">{{ current_user.username }}</span>
+            </div>
+        </div>
+
+        <!-- Sidebar Navigation Menu Items -->
+        <nav class="side-nav-menu">
+            <div class="side-menu-label">Analytics &amp; Data Tools</div>
+            
+            <a href="{{ url_for('admin_dashboard', topic='dashboard') }}" 
+               class="side-nav-item {% if active_topic == 'dashboard' %}active{% endif %}"
+               data-topic="TOPIC 1">
+                <span class="item-icon">📊</span>
+                <span class="item-title">Visual Dashboard</span>
+                <span class="item-badge">{{ analytics.total }}</span>
+            </a>
+
+            <a href="{{ url_for('admin_dashboard', topic='explorer') }}" 
+               class="side-nav-item {% if active_topic == 'explorer' %}active{% endif %}">
+                <span class="item-icon">🔬</span>
+                <span class="item-title">Any Data Explorer</span>
+                <span class="item-badge-pill">Live</span>
+            </a>
+
+            <div class="side-menu-label mt-3">Database Records</div>
+
+            <a href="{{ url_for('admin_dashboard', topic='users') }}" 
+               class="side-nav-item {% if active_topic == 'users' %}active{% endif %}"
+               data-topic="TOPIC 2">
+                <span class="item-icon">👥</span>
+                <span class="item-title">User Accounts</span>
+                <span class="item-badge">{{ users|length }}</span>
+            </a>
+
+            <a href="{{ url_for('admin_dashboard', topic='user_evals') }}" 
+               class="side-nav-item {% if active_topic == 'user_evals' %}active{% endif %}"
+               data-topic="TOPIC 3">
+                <span class="item-icon">👤</span>
+                <span class="item-title">User Evaluations</span>
+                <span class="item-badge">{{ user_evals|length }}</span>
+            </a>
+
+            <a href="{{ url_for('admin_dashboard', topic='guest_evals') }}" 
+               class="side-nav-item {% if active_topic == 'guest_evals' %}active{% endif %}"
+               data-topic="TOPIC 4">
+                <span class="item-icon">🌐</span>
+                <span class="item-title">Guest Evaluations</span>
+                <span class="item-badge">{{ guest_evals|length }}</span>
+            </a>
+
+            <div class="side-menu-label mt-3">Intelligence &amp; Control</div>
+
+            <a href="{{ url_for('admin_dashboard', topic='benchmarks') }}" 
+               class="side-nav-item {% if active_topic == 'benchmarks' %}active{% endif %}"
+               data-topic="TOPIC 5">
+                <span class="item-icon">🤖</span>
+                <span class="item-title">ML Benchmarks</span>
+                <span class="item-badge-pill badge-green">Production</span>
+            </a>
+
+            <a href="{{ url_for('admin_dashboard', topic='settings') }}" 
+               class="side-nav-item {% if active_topic == 'settings' %}active{% endif %}"
+               data-topic="TOPIC 6">
+                <span class="item-icon">⚙️</span>
+                <span class="item-title">Admin Settings</span>
+            </a>
+
+            <a href="{{ url_for('admin_dashboard', topic='exports') }}" 
+               class="side-nav-item {% if active_topic == 'exports' %}active{% endif %}">
+                <span class="item-icon">📥</span>
+                <span class="item-title">Data Download Hub</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="side-dashboard-footer">
+            <a href="{{ url_for('home') }}" class="side-footer-link" title="Return to home page">
+                <span>🏠 Home</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="side-footer-link link-danger" title="Sign out of admin session">
+                <span>🚪 Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ============================================== -->
+    <!-- MAIN CONTENT STAGE (SINGLE DEDICATED TOPIC)    -->
+    <!-- ============================================== -->
+    <main class="admin-main-stage">
+        
+        <!-- Mobile Sidebar Trigger & Breadcrumb Header -->
+        <div class="stage-top-bar animate-fade-in">
+            <div class="stage-title-wrap">
+                <button type="button" class="mobile-side-toggle" onclick="toggleAdminSidebar()">
+                    <span>☰ Topics Menu</span>
+                </button>
+                
+                {% if active_topic == 'dashboard' %}
+                    <span class="stage-topic-badge">CLINICAL DASHBOARD</span>
+                    <h1 class="stage-page-title">Population Health Telemetry &amp; Visual Analytics</h1>
+                    <p class="stage-subtitle">Executive cross-sectional analytics and distributions computed across all patient records.</p>
+                {% elif active_topic == 'explorer' %}
+                    <span class="stage-topic-badge">ANY DATA EXPLORER</span>
+                    <h1 class="stage-page-title">Universal Clinical Feature Explorer</h1>
+                    <p class="stage-subtitle">Select, filter, and dynamically plot any biomarker or metric with live statistical calculations.</p>
+                {% elif active_topic == 'users' %}
+                    <span class="stage-topic-badge">USER ACCOUNTS</span>
+                    <h1 class="stage-page-title">Registered User Accounts Database</h1>
+                    <p class="stage-subtitle">Clinician and patient profiles registered in SQLite with activity audits.</p>
+                {% elif active_topic == 'user_evals' %}
+                    <span class="stage-topic-badge">USER EVALUATIONS</span>
+                    <h1 class="stage-page-title">Registered Users' Patient Evaluations</h1>
+                    <p class="stage-subtitle">Clinical risk evaluations saved under permanent patient accounts (<code>user_predictions</code>).</p>
+                {% elif active_topic == 'guest_evals' %}
+                    <span class="stage-topic-badge">GUEST EVALUATIONS</span>
+                    <h1 class="stage-page-title">Anonymous Guest Visitors' Evaluations</h1>
+                    <p class="stage-subtitle">Temporary evaluations stored by browser session token (<code>guest_predictions</code>).</p>
+                {% elif active_topic == 'benchmarks' %}
+                    <span class="stage-topic-badge">ML BENCHMARKS</span>
+                    <h1 class="stage-page-title">Machine Learning Model Benchmarks &amp; Telemetry</h1>
+                    <p class="stage-subtitle">Comparative performance metrics, holdout test splits, and confusion matrices.</p>
+                {% elif active_topic == 'settings' %}
+                    <span class="stage-topic-badge">ADMIN SETTINGS</span>
+                    <h1 class="stage-page-title">Administrator Account &amp; Credential Management</h1>
+                    <p class="stage-subtitle">Update your administrative login username and secure password.</p>
+                {% elif active_topic == 'exports' %}
+                    <span class="stage-topic-badge">EXPORT CENTER</span>
+                    <h1 class="stage-page-title">Clinical Data Export &amp; Download Hub</h1>
+                    <p class="stage-subtitle">Download clean CSV datasets for external clinical research, Excel, or Python data science pipelines.</p>
+                {% endif %}
+            </div>
+
+            <div class="stage-action-area">
+                <a href="{{ url_for('admin_export_data', dataset='all') }}" class="btn-export-csv" title="Download all evaluations as CSV">
+                    📥 Export All Data (.csv)
+                </a>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 1: TOPIC 1 VISUAL DASHBOARD       -->
+        <!-- ============================================== -->
+        {% if active_topic == 'dashboard' %}
+            <div class="topic-view-container animate-slide-up">
+                
+                <!-- Executive KPI Telemetry Grid -->
+                <div class="admin-kpi-grid mb-4">
+                    <div class="admin-kpi-card">
+                        <span class="kpi-label">Registered Accounts</span>
+                        <span class="kpi-number">{{ telemetry.total_users }}</span>
+                        <span class="kpi-sub">Users in SQLite</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="kpi-label">User Evaluations</span>
+                        <span class="kpi-number text-primary">{{ telemetry.user_evaluations }}</span>
+                        <span class="kpi-sub">Archived under accounts</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="kpi-label">Guest Evaluations</span>
+                        <span class="kpi-number text-muted">{{ telemetry.guest_evaluations }}</span>
+                        <span class="kpi-sub">Anonymous visitors</span>
+                    </div>
+                    <div class="admin-kpi-card border-danger">
+                        <span class="kpi-label">Higher Risk Rate</span>
+                        <span class="kpi-number text-danger">{{ analytics.risk_counts.high_pct }}%</span>
+                        <span class="kpi-sub">{{ analytics.risk_counts.high }} patient(s) detected</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="kpi-label">Cohort Mean Glucose</span>
+                        <span class="kpi-number">{{ analytics.averages.glucose }}</span>
+                        <span class="kpi-sub">mg/dL population average</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="kpi-label">Cohort Mean BMI</span>
+                        <span class="kpi-number">{{ analytics.averages.bmi }}</span>
+                        <span class="kpi-sub">kg/m² population average</span>
+                    </div>
+                </div>
+
+                <!-- 6 Executive Interactive Visual Charts Grid -->
+                <div class="admin-charts-grid">
+                    
+                    <!-- Chart 1: Risk Severity Stratification -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>Risk Severity Stratification</h3>
+                                <p>Proportion of higher vs lower metabolic risk cases</p>
+                            </div>
+                            <span class="badge-status badge-status-info">Ratio</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminRiskDonutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Biomarkers Comparison (High Risk vs Low Risk) -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>Biomarker Averages by Risk Group</h3>
+                                <p>Comparing critical metrics between healthy and risk cohorts</p>
+                            </div>
+                            <span class="badge-status badge-status-warning">Comparison</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminBiomarkersBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Gender Risk Disparity -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>Demographic &amp; Biological Sex Breakdown</h3>
+                                <p>Metabolic risk distribution across female and male patients</p>
+                            </div>
+                            <span class="badge-status badge-status-info">Demographics</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminGenderRiskChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Glucose Categorical Stratification -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>Plasma Glucose Stratification</h3>
+                                <p>Patients grouped by clinical glucose thresholds (mg/dL)</p>
+                            </div>
+                            <span class="badge-status badge-status-success">Clinical Target</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminGlucoseDistChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 5: BMI Distribution Categories -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>Body Mass Index (BMI) Cohorts</h3>
+                                <p>Categorization from normal weight to severe obesity</p>
+                            </div>
+                            <span class="badge-status badge-status-info">Anthropometrics</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminBmiDistChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 6: Machine Learning Models Benchmark -->
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div class="chart-title-area">
+                                <h3>ML Model Benchmark Comparison</h3>
+                                <p>Unseen holdout split test accuracy vs ROC-AUC (%)</p>
+                            </div>
+                            <span class="badge-status badge-status-success">Production</span>
+                        </div>
+                        <div class="admin-chart-wrapper">
+                            <canvas id="adminModelsBarChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 2: ANY DATA DYNAMIC EXPLORER      -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'explorer' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="admin-explorer-card">
+                    <span class="explorer-header-badge">🔬 Universal Clinical Data Inspector</span>
+                    <h3 class="explorer-title">Inspect &amp; Plot Any Clinical Parameter In Real Time</h3>
+                    <p class="explorer-desc">
+                        Select any biomarker, diagnostic measurement, or model prediction score across all evaluations in the database. 
+                        The live statistics and distribution histogram will dynamically compute and re-render instantly.
+                    </p>
+
+                    <!-- Control Bar (Feature Selector & Cohort Filter) -->
+                    <div class="explorer-controls-bar">
+                        <div class="control-item">
+                            <label for="featureSelector">Select Biomarker / Parameter to Analyze:</label>
+                            <select id="featureSelector" class="styled-explorer-select" onchange="updateUniversalExplorer()">
+                                <option value="glucose" selected>🩸 Plasma Glucose (mg/dL)</option>
+                                <option value="bmi">⚖️ Body Mass Index (BMI kg/m²)</option>
+                                <option value="blood_pressure">💓 Diastolic Blood Pressure (mm Hg)</option>
+                                <option value="age">🎂 Patient Age (Years)</option>
+                                <option value="probability">🎯 Risk Probability (%)</option>
+                                <option value="insulin">💉 2-Hr Serum Insulin (μU/mL)</option>
+                                <option value="pedigree">🧬 Diabetes Pedigree Function</option>
+                                <option value="skin_thickness">📏 Triceps Skinfold Thickness (mm)</option>
+                                <option value="pregnancies">🤰 Gestational Parity / Pregnancies</option>
+                            </select>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="cohortFilter">Filter Data Cohort:</label>
+                            <select id="cohortFilter" class="styled-explorer-select" onchange="updateUniversalExplorer()">
+                                <option value="all" selected>👥 All Recorded Patients (Combined)</option>
+                                <option value="registered">👤 Registered User Accounts Only</option>
+                                <option value="guest">🌐 Guest Sessions Only</option>
+                                <option value="high_risk">⚠️ Higher Risk Patients Only</option>
+                                <option value="low_risk">✅ Lower Risk Patients Only</option>
+                                <option value="female">👩 Female Patients Only</option>
+                                <option value="male">👨 Male Patients Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Dynamic Stat Cards -->
+                    <div class="explorer-stats-grid">
+                        <div class="explorer-stat-box">
+                            <span class="stat-box-label">Filtered Mean</span>
+                            <span class="stat-box-val" id="statMean">--</span>
+                            <span class="stat-box-sub" id="statUnit">Average for selected cohort</span>
+                        </div>
+                        <div class="explorer-stat-box">
+                            <span class="stat-box-label">Recorded Range</span>
+                            <span class="stat-box-val" id="statRange">--</span>
+                            <span class="stat-box-sub">Minimum &bull; Maximum</span>
+                        </div>
+                        <div class="explorer-stat-box">
+                            <span class="stat-box-label">Risk Disparity</span>
+                            <span class="stat-box-val" id="statDisparity">--</span>
+                            <span class="stat-box-sub">High Risk vs Low Risk Mean</span>
+                        </div>
+                        <div class="explorer-stat-box">
+                            <span class="stat-box-label">Clinical Target</span>
+                            <span class="stat-box-val" style="font-size: 1.25rem; font-weight: 700; color: #059669;" id="statTarget">--</span>
+                            <span class="stat-box-sub">Established physiological standard</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Distribution Histogram Canvas -->
+                    <div class="explorer-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h4 id="explorerChartTitle" style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 2px;">
+                                    Distribution Histogram
+                                </h4>
+                                <p id="explorerChartSubtitle" style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                                    Frequency distribution of values across the chosen patient cohort
+                                </p>
+                            </div>
+                            <span class="badge-status badge-status-info" id="explorerCountBadge">0 Samples</span>
+                        </div>
+                        <div class="explorer-chart-wrapper">
+                            <canvas id="universalExplorerChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Master Clinical Records Data Table (All Fields) -->
+                    <div class="card table-card-admin mt-4">
+                        <div class="table-header-admin">
+                            <div>
+                                <h4 class="table-header-title">
+                                    📋 Universal Clinical Records Master Table (All Fields)
+                                </h4>
+                                <p class="table-header-subtitle">
+                                    Complete raw records across registered and guest evaluations showing all 16 clinical, demographic, and model fields.
+                                </p>
+                            </div>
+                            <div class="table-actions-inline">
+                                <input type="text" id="masterSearchInput" class="styled-input-search" placeholder="🔍 Search any patient, email, metric..." onkeyup="filterAdminTable('explorerMasterTable', this.value, 'masterTableCountBadge')">
+                                <span class="badge-status badge-status-info" id="masterTableCountBadge">{{ all_evals|length }} Total Records</span>
+                                <a href="{{ url_for('admin_export_data', dataset='all') }}" class="btn-export-mini">📥 CSV</a>
+                            </div>
+                        </div>
+                        <div class="table-scroll-container">
+                            <table class="clean-table admin-table" id="explorerMasterTable">
+                                <thead>
+                                    <tr>
+                                        <th>#ID</th>
+                                        <th>Cohort</th>
+                                        <th>Patient Name</th>
+                                        <th>User Account</th>
+                                        <th>Email / Session</th>
+                                        <th>Timestamp</th>
+                                        <th>Sex</th>
+                                        <th>Age</th>
+                                        <th>Pregnancies</th>
+                                        <th>Glucose (mg/dL)</th>
+                                        <th>BP (mm Hg)</th>
+                                        <th>Skinfold (mm)</th>
+                                        <th>Insulin (μU/mL)</th>
+                                        <th>BMI (kg/m²)</th>
+                                        <th>DPF</th>
+                                        <th>ML Model</th>
+                                        <th>Prediction</th>
+                                        <th>Risk %</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in all_evals %}
+                                        <tr>
+                                            <td><span class="id-tag">#{{ row.id }}</span></td>
+                                            <td>
+                                                {% if row.user_type == 'Registered User' %}
+                                                    <span class="badge-status badge-status-info">Registered</span>
+                                                {% else %}
+                                                    <span class="badge-status badge-status-muted">Guest</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><strong>👤 {{ row.patient_name }}</strong></td>
+                                            <td><span class="font-mono text-muted">{{ row.account_name }}</span></td>
+                                            <td><span class="font-mono text-muted user-sub-text" title="{{ row.account_email }}">{{ row.account_email }}</span></td>
+                                            <td class="timestamp-text">{{ row.date_time }}</td>
+                                            <td>{{ row.gender }}</td>
+                                            <td>{{ row.age }} yrs</td>
+                                            <td>{{ row.pregnancies }}</td>
+                                            <td><strong>{{ row.glucose }}</strong></td>
+                                            <td>{{ row.blood_pressure }}</td>
+                                            <td>{{ row.skin_thickness }}</td>
+                                            <td>{{ row.insulin }}</td>
+                                            <td><strong>{{ row.bmi }}</strong></td>
+                                            <td>{{ row.pedigree }}</td>
+                                            <td><span class="badge-model-pill">{{ row.model_used }}</span></td>
+                                            <td>
+                                                {% if row.prediction == 1 %}
+                                                    <span class="badge-status badge-status-danger">Higher Risk</span>
+                                                {% else %}
+                                                    <span class="badge-status badge-status-success">Lower Risk</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><strong>{{ row.probability }}%</strong></td>
+                                            <td>
+                                                <form action="{{ url_for('admin_delete_evaluation', eval_type='user' if row.user_type == 'Registered User' else 'guest', record_id=row.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete evaluation #{{ row.id }} for {{ row.patient_name }}?');">
+                                                    <button type="submit" class="btn-delete-row-admin" title="Delete evaluation #{{ row.id }}">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 3: TOPIC 2 USER ACCOUNTS DATABASE  -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'users' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="card table-card-admin">
+                    <div class="table-header-admin">
+                        <div>
+                            <h4 class="table-header-title">
+                                👥 Registered User Accounts Directory
+                            </h4>
+                            <p class="table-header-subtitle">
+                                All clinician and patient user accounts registered in SQLite with recorded evaluations count.
+                            </p>
+                        </div>
+                        <div class="table-actions-inline">
+                            <input type="text" id="usersSearchInput" class="styled-input-search" placeholder="🔍 Search user, name, email..." onkeyup="filterAdminTable('usersTable', this.value, 'usersTableCountBadge')">
+                            <span class="badge-status badge-status-info" id="usersTableCountBadge">{{ users|length }} User(s)</span>
+                            <a href="{{ url_for('admin_export_data', dataset='users') }}" class="btn-export-mini">📥 CSV</a>
+                        </div>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table class="clean-table admin-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Full Name</th>
+                                    <th>Username</th>
+                                    <th>Email Address</th>
+                                    <th>Sex</th>
+                                    <th>Account Role</th>
+                                    <th>Assessments Saved</th>
+                                    <th>Registration Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users %}
+                                    <tr>
+                                        <td><span class="id-tag">#{{ u.id }}</span></td>
+                                        <td><strong>{{ u.full_name }}</strong></td>
+                                        <td><span class="font-mono text-primary">{{ u.username }}</span></td>
+                                        <td><a href="mailto:{{ u.email }}" class="user-email-text">{{ u.email }}</a></td>
+                                        <td>{{ u.gender }}</td>
+                                        <td>
+                                            {% if u.is_admin %}
+                                                <span class="badge-status badge-status-danger">Administrator</span>
+                                            {% else %}
+                                                <span class="badge-status badge-status-info">Standard User</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="eval-counter">{{ u.assessment_count }} records</span>
+                                        </td>
+                                        <td class="timestamp-text">{{ u.created_at }}</td>
+                                        <td>
+                                            <a href="{{ url_for('admin_dashboard', topic='user_evals') }}" class="btn-xs btn-outline" title="Inspect user evaluations">View Evals</a>
+                                            {% if not u.is_admin %}
+                                                <form action="{{ url_for('admin_delete_user_route', user_id=u.id) }}" method="POST" style="display:inline; margin-left:4px;" onsubmit="return confirm('Permanently delete user {{ u.username }} and all their saved evaluations?');">
+                                                    <button type="submit" class="btn-delete-row-admin" title="Delete account #{{ u.id }}">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span class="badge-status badge-status-danger" style="margin-left:4px; font-size:0.7rem;">🛡️ Protected</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 4: TOPIC 3 USER EVALUATIONS        -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'user_evals' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="card table-card-admin">
+                    <div class="table-header-admin">
+                        <div>
+                            <h4 class="table-header-title">
+                                👤 Registered Users' Patient Evaluations (All Fields)
+                            </h4>
+                            <p class="table-header-subtitle">
+                                Complete clinical archives permanently associated with registered user accounts (<code>user_predictions</code>).
+                            </p>
+                        </div>
+                        <div class="table-actions-inline">
+                            <input type="text" id="userEvalsSearchInput" class="styled-input-search" placeholder="🔍 Search patient, username, email..." onkeyup="filterAdminTable('userEvalsTable', this.value, 'userEvalsCountBadge')">
+                            <span class="badge-status badge-status-info" id="userEvalsCountBadge">{{ user_evals|length }} Evaluation(s)</span>
+                            <a href="{{ url_for('admin_export_data', dataset='user_predictions') }}" class="btn-export-mini">📥 CSV</a>
+                            {% if user_evals %}
+                                <form action="{{ url_for('admin_purge_data') }}" method="POST" style="display:inline;" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL evaluations under registered accounts? This action is permanent.');">
+                                    <input type="hidden" name="scope" value="user">
+                                    <button type="submit" class="btn-purge-mini" title="Delete all user evaluations">🗑️ Clear All</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table class="clean-table admin-table" id="userEvalsTable">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Username</th>
+                                    <th>User Email</th>
+                                    <th>Timestamp</th>
+                                    <th>Sex</th>
+                                    <th>Age</th>
+                                    <th>Pregnancies</th>
+                                    <th>Glucose (mg/dL)</th>
+                                    <th>BP (mm Hg)</th>
+                                    <th>Skinfold (mm)</th>
+                                    <th>Insulin (μU/mL)</th>
+                                    <th>BMI (kg/m²)</th>
+                                    <th>DPF</th>
+                                    <th>ML Model</th>
+                                    <th>Prediction</th>
+                                    <th>Risk %</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if user_evals %}
+                                    {% for row in user_evals %}
+                                        <tr>
+                                            <td><span class="id-tag">#{{ row.id }}</span></td>
+                                            <td><strong>👤 {{ row.patient_name }}</strong></td>
+                                            <td><span class="font-mono text-primary">{{ row.username }}</span></td>
+                                            <td><a href="mailto:{{ row.email }}" class="user-email-text">{{ row.email }}</a></td>
+                                            <td class="timestamp-text">{{ row.date_time }}</td>
+                                            <td>{{ row.gender }}</td>
+                                            <td>{{ row.age }} yrs</td>
+                                            <td>{{ row.pregnancies }}</td>
+                                            <td><strong>{{ row.glucose }}</strong></td>
+                                            <td>{{ row.blood_pressure }}</td>
+                                            <td>{{ row.skin_thickness }}</td>
+                                            <td>{{ row.insulin }}</td>
+                                            <td><strong>{{ row.bmi }}</strong></td>
+                                            <td>{{ row.pedigree }}</td>
+                                            <td><span class="badge-model-pill">{{ row.model_used }}</span></td>
+                                            <td>
+                                                {% if row.prediction == 1 %}
+                                                    <span class="badge-status badge-status-danger">Higher Risk</span>
+                                                {% else %}
+                                                    <span class="badge-status badge-status-success">Lower Risk</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><strong>{{ row.probability }}%</strong></td>
+                                            <td>
+                                                <form action="{{ url_for('admin_delete_evaluation', eval_type='user', record_id=row.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete evaluation #{{ row.id }} for patient {{ row.patient_name }}?');">
+                                                    <button type="submit" class="btn-delete-row-admin" title="Delete record #{{ row.id }}">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="18" class="text-center p-4 text-muted">
+                                            No evaluations currently recorded under registered user accounts.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 5: TOPIC 4 GUEST EVALUATIONS       -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'guest_evals' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="card table-card-admin">
+                    <div class="table-header-admin">
+                        <div>
+                            <h4 class="table-header-title">
+                                🌐 Anonymous Guest Visitor Evaluations (All Fields)
+                            </h4>
+                            <p class="table-header-subtitle">
+                                Clinical evaluations completed by guest visitors and saved under unique session tokens (<code>guest_predictions</code>).
+                            </p>
+                        </div>
+                        <div class="table-actions-inline">
+                            <input type="text" id="guestEvalsSearchInput" class="styled-input-search" placeholder="🔍 Search patient, token, metric..." onkeyup="filterAdminTable('guestEvalsTable', this.value, 'guestEvalsCountBadge')">
+                            <span class="badge-status badge-status-info" id="guestEvalsCountBadge">{{ guest_evals|length }} Evaluation(s)</span>
+                            <a href="{{ url_for('admin_export_data', dataset='guest_predictions') }}" class="btn-export-mini">📥 CSV</a>
+                            {% if guest_evals %}
+                                <form action="{{ url_for('admin_purge_data') }}" method="POST" style="display:inline;" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL anonymous guest evaluations? This action is permanent.');">
+                                    <input type="hidden" name="scope" value="guest">
+                                    <button type="submit" class="btn-purge-mini" title="Delete all guest evaluations">🗑️ Clear All</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table class="clean-table admin-table" id="guestEvalsTable">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Session Token</th>
+                                    <th>Timestamp</th>
+                                    <th>Sex</th>
+                                    <th>Age</th>
+                                    <th>Pregnancies</th>
+                                    <th>Glucose (mg/dL)</th>
+                                    <th>BP (mm Hg)</th>
+                                    <th>Skinfold (mm)</th>
+                                    <th>Insulin (μU/mL)</th>
+                                    <th>BMI (kg/m²)</th>
+                                    <th>DPF</th>
+                                    <th>ML Model</th>
+                                    <th>Prediction</th>
+                                    <th>Risk %</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if guest_evals %}
+                                    {% for row in guest_evals %}
+                                        <tr>
+                                            <td><span class="id-tag">#{{ row.id }}</span></td>
+                                            <td><strong>👤 {{ row.patient_name }}</strong></td>
+                                            <td><span class="font-mono text-muted user-sub-text" title="{{ row.session_token }}">{{ row.session_token[:16] }}...</span></td>
+                                            <td class="timestamp-text">{{ row.date_time }}</td>
+                                            <td>{{ row.gender }}</td>
+                                            <td>{{ row.age }} yrs</td>
+                                            <td>{{ row.pregnancies }}</td>
+                                            <td><strong>{{ row.glucose }}</strong></td>
+                                            <td>{{ row.blood_pressure }}</td>
+                                            <td>{{ row.skin_thickness }}</td>
+                                            <td>{{ row.insulin }}</td>
+                                            <td><strong>{{ row.bmi }}</strong></td>
+                                            <td>{{ row.pedigree }}</td>
+                                            <td><span class="badge-model-pill">{{ row.model_used }}</span></td>
+                                            <td>
+                                                {% if row.prediction == 1 %}
+                                                    <span class="badge-status badge-status-danger">Higher Risk</span>
+                                                {% else %}
+                                                    <span class="badge-status badge-status-success">Lower Risk</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><strong>{{ row.probability }}%</strong></td>
+                                            <td>
+                                                <form action="{{ url_for('admin_delete_evaluation', eval_type='guest', record_id=row.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete evaluation #{{ row.id }} for patient {{ row.patient_name }}?');">
+                                                    <button type="submit" class="btn-delete-row-admin" title="Delete record #{{ row.id }}">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="17" class="text-center p-4 text-muted">
+                                            No evaluations currently recorded from anonymous guest sessions.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 6: TOPIC 5 ML BENCHMARKS           -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'benchmarks' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="card table-card-admin">
+                    <div class="table-scroll-container">
+                        <table class="clean-table admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall (Sensitivity)</th>
+                                    <th>F1-Score</th>
+                                    <th>ROC-AUC</th>
+                                    <th>Confusion Matrix (TN / FP / FN / TP)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, m in metrics.models.items() %}
+                                    <tr class="{% if name == metrics.best_model %}row-highlight{% endif %}">
+                                        <td>
+                                            <strong>{{ name }}</strong>
+                                            {% if name == metrics.best_model %}
+                                                <span class="star-pill">Production</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ m.accuracy }}%</strong></td>
+                                        <td>{{ m.precision }}%</td>
+                                        <td><strong>{{ m.recall }}%</strong></td>
+                                        <td>{{ m.f1_score }}%</td>
+                                        <td><strong>{{ m.roc_auc }}%</strong></td>
+                                        <td class="font-mono">
+                                            TN:{{ m.confusion_matrix.tn }} | FP:{{ m.confusion_matrix.fp }} | FN:{{ m.confusion_matrix.fn }} | TP:{{ m.confusion_matrix.tp }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 7: TOPIC 6 ADMIN CREDENTIALS & PURGE-->
+        <!-- ============================================== -->
+        {% elif active_topic == 'settings' %}
+            <div class="topic-view-container animate-slide-up" style="max-width: 780px;">
+                
+                <!-- Card 1: Change Username & Password -->
+                <div class="card admin-settings-card mb-4">
+                    <div class="table-header-admin border-0 pb-0 mb-3">
+                        <div>
+                            <h4 class="table-header-title">🛡️ Administrator Credentials Management</h4>
+                            <p class="table-header-subtitle">Change your administrator login username and secure password from this panel.</p>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('admin_update_credentials') }}" method="POST" class="admin-settings-form">
+                        <div class="interactive-input-group mb-3">
+                            <label for="new_username">Administrator Username / Login ID</label>
+                            <input type="text" class="styled-input" id="new_username" name="new_username" 
+                                   value="{{ current_user.username if current_user else session.get('username', 'pratik@2716') }}" required>
+                            <small class="text-muted">Username used to log into the administrator command center.</small>
+                        </div>
+
+                        <div class="interactive-input-group mb-3">
+                            <label for="new_password">New Password (Leave blank to keep current password)</label>
+                            <input type="password" class="styled-input" id="new_password" name="new_password" 
+                                   placeholder="Enter new admin password (min 4 characters)" minlength="4">
+                        </div>
+
+                        <div class="interactive-input-group mb-4">
+                            <label for="confirm_password">Confirm New Password</label>
+                            <input type="password" class="styled-input" id="confirm_password" name="confirm_password" 
+                                   placeholder="Repeat new password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            💾 Update Administrator Credentials
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card 2: Database Data Deletion & Purge Controls -->
+                <div class="card admin-settings-card admin-maintenance-card">
+                    <div class="table-header-admin border-0 pb-0 mb-2">
+                        <div>
+                            <h4 class="table-header-title" style="color: #dc2626;">🗑️ Database Cleanup &amp; Data Deletion Center</h4>
+                            <p class="table-header-subtitle">
+                                Delete evaluations directly from the database. Note: Machine learning models and training datasets (<code>diabetes.csv</code>) are safely protected and will never be modified.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="danger-action-box">
+                        <!-- Action 1: Clear Guest Records -->
+                        <div class="danger-action-row">
+                            <div>
+                                <strong>Clear Anonymous Guest Evaluations</strong>
+                                <p class="text-muted mb-0" style="font-size: 0.8rem;">Permanently remove all {{ telemetry.guest_evaluations }} evaluations logged by temporary guest sessions.</p>
+                            </div>
+                            <form action="{{ url_for('admin_purge_data') }}" method="POST" onsubmit="return confirm('⚠️ Permanently delete ALL anonymous guest evaluations? This cannot be undone.');">
+                                <input type="hidden" name="scope" value="guest">
+                                <button type="submit" class="btn-purge-mini">🗑️ Clear Guest Evals</button>
+                            </form>
+                        </div>
+
+                        <!-- Action 2: Clear User Records -->
+                        <div class="danger-action-row">
+                            <div>
+                                <strong>Clear Registered Users' Evaluations</strong>
+                                <p class="text-muted mb-0" style="font-size: 0.8rem;">Permanently remove all {{ telemetry.user_evaluations }} evaluations saved under user accounts (accounts remain active).</p>
+                            </div>
+                            <form action="{{ url_for('admin_purge_data') }}" method="POST" onsubmit="return confirm('⚠️ Permanently delete ALL user evaluations? Registered user accounts will NOT be deleted.');">
+                                <input type="hidden" name="scope" value="user">
+                                <button type="submit" class="btn-purge-mini">🗑️ Clear User Evals</button>
+                            </form>
+                        </div>
+
+                        <!-- Action 3: Purge All Patient Data -->
+                        <div class="danger-action-row">
+                            <div>
+                                <strong style="color: #dc2626;">Purge All Patient Evaluations (Reset Database)</strong>
+                                <p class="text-muted mb-0" style="font-size: 0.8rem;">Purges all {{ telemetry.total_evaluations }} patient records from SQLite and resets evaluation counters to #1.</p>
+                            </div>
+                            <form action="{{ url_for('admin_purge_data') }}" method="POST" onsubmit="return confirm('⚠️ CRITICAL WARNING: Permanently purge ALL patient evaluations across the platform and reset counters?');">
+                                <input type="hidden" name="scope" value="all">
+                                <button type="submit" class="btn-delete-row-admin" style="padding: 6px 14px; font-size: 0.82rem;">⚠️ Purge All Data</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        <!-- ============================================== -->
+        <!-- SINGLE PAGE 8: DATA EXPORT CENTER              -->
+        <!-- ============================================== -->
+        {% elif active_topic == 'exports' %}
+            <div class="topic-view-container animate-slide-up">
+                <div class="admin-charts-grid">
+                    
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h3>All Patient Evaluations</h3>
+                                <p>Combined CSV export of all {{ analytics.total }} user and guest evaluations</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('admin_export_data', dataset='all') }}" class="btn btn-primary w-100 mt-3">
+                            📥 Download All Evaluations (.csv)
+                        </a>
+                    </div>
+
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h3>Registered User Accounts</h3>
+                                <p>Export all registered user profiles and completed assessment tallies</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('admin_export_data', dataset='users') }}" class="btn btn-outline w-100 mt-3">
+                            📥 Download User Accounts (.csv)
+                        </a>
+                    </div>
+
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h3>User Predictions Only</h3>
+                                <p>Export evaluations archived specifically under registered user accounts</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('admin_export_data', dataset='user_predictions') }}" class="btn btn-outline w-100 mt-3">
+                            📥 Download User Evals (.csv)
+                        </a>
+                    </div>
+
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h3>Guest Session Evaluations</h3>
+                                <p>Export evaluations recorded during anonymous visitor sessions</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('admin_export_data', dataset='guest_predictions') }}" class="btn btn-outline w-100 mt-3">
+                            📥 Download Guest Evals (.csv)
+                        </a>
+                    </div>
+
+                    <div class="admin-chart-card">
+                        <div class="admin-chart-header">
+                            <div>
+                                <h3>Machine Learning Benchmarks</h3>
+                                <p>Export model performance statistics (Accuracy, Precision, Recall, ROC-AUC)</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('admin_export_data', dataset='benchmarks') }}" class="btn btn-outline w-100 mt-3">
+                            📥 Download Benchmarks (.csv)
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        {% endif %}
+
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // -------------------------------------------------------------------
+    // Injected Data from Backend
+    // -------------------------------------------------------------------
+    const analytics = {{ analytics | tojson }};
+    const allRecords = {{ all_records_json | safe }};
+    const modelMetrics = {{ metrics.models | tojson }};
+    const activeTopic = "{{ active_topic }}";
+
+    // Metadata for Universal Explorer Features
+    const featureMetadata = {
+        glucose: { name: 'Plasma Glucose', unit: 'mg/dL', target: '70–140 mg/dL', color: '#2563eb' },
+        bmi: { name: 'Body Mass Index (BMI)', unit: 'kg/m²', target: '18.5–24.9 kg/m²', color: '#0891b2' },
+        blood_pressure: { name: 'Diastolic Blood Pressure', unit: 'mm Hg', target: '< 80 mm Hg', color: '#7c3aed' },
+        age: { name: 'Patient Age', unit: 'Years', target: 'Demographic Factor', color: '#ea580c' },
+        probability: { name: 'Risk Probability Score', unit: '%', target: '< 50% Low Risk', color: '#dc2626' },
+        insulin: { name: '2-Hr Serum Insulin', unit: 'μU/mL', target: '16–166 μU/mL', color: '#059669' },
+        pedigree: { name: 'Diabetes Pedigree Function', unit: 'Score', target: '0.08–2.42', color: '#4f46e5' },
+        skin_thickness: { name: 'Triceps Skinfold Thickness', unit: 'mm', target: '10–50 mm', color: '#d97706' },
+        pregnancies: { name: 'Pregnancies (Gestational Parity)', unit: 'Count', target: '0–20 (Females)', color: '#be185d' }
+    };
+
+    let universalChartInstance = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (activeTopic === 'dashboard') {
+            initExecutiveCharts();
+        } else if (activeTopic === 'explorer') {
+            updateUniversalExplorer();
+        }
+    });
+
+    function toggleAdminSidebar() {
+        const sb = document.getElementById('adminSidebar');
+        if (sb) {
+            sb.classList.toggle('mobile-open');
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // 1. Initialize Executive Population Dashboard Charts (When on Dashboard Topic)
+    // -------------------------------------------------------------------
+    function initExecutiveCharts() {
+        const elRisk = document.getElementById('adminRiskDonutChart');
+        if (elRisk) {
+            new Chart(elRisk.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Lower Risk (Optimal)', 'Higher Risk (Elevated)'],
+                    datasets: [{
+                        data: [analytics.risk_counts.low, analytics.risk_counts.high],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { weight: 600 } } } },
+                    cutout: '68%'
+                }
+            });
+        }
+
+        const elBio = document.getElementById('adminBiomarkersBarChart');
+        if (elBio) {
+            new Chart(elBio.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Glucose', 'BMI', 'Blood Pressure', 'Age', 'Insulin'],
+                    datasets: [
+                        {
+                            label: 'Lower Risk Cohort',
+                            data: [
+                                analytics.low_risk_averages.glucose,
+                                analytics.low_risk_averages.bmi,
+                                analytics.low_risk_averages.blood_pressure,
+                                analytics.low_risk_averages.age,
+                                analytics.low_risk_averages.insulin
+                            ],
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Higher Risk Cohort',
+                            data: [
+                                analytics.high_risk_averages.glucose,
+                                analytics.high_risk_averages.bmi,
+                                analytics.high_risk_averages.blood_pressure,
+                                analytics.high_risk_averages.age,
+                                analytics.high_risk_averages.insulin
+                            ],
+                            backgroundColor: '#ef4444',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { weight: 600 } } } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        const elGender = document.getElementById('adminGenderRiskChart');
+        if (elGender) {
+            new Chart(elGender.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Female Cohort', 'Male Cohort'],
+                    datasets: [
+                        {
+                            label: 'Lower Risk',
+                            data: [analytics.gender_counts.female_low, analytics.gender_counts.male_low],
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Higher Risk',
+                            data: [analytics.gender_counts.female_high, analytics.gender_counts.male_high],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { weight: 600 } } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        const elGlucose = document.getElementById('adminGlucoseDistChart');
+        if (elGlucose) {
+            new Chart(elGlucose.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Normal (<100)', 'Optimal (100–139)', 'Impaired (140–199)', 'Critical (≥200)'],
+                    datasets: [{
+                        label: 'Patient Count',
+                        data: [
+                            analytics.glucose_categories.normal,
+                            analytics.glucose_categories.optimal,
+                            analytics.glucose_categories.impaired,
+                            analytics.glucose_categories.elevated
+                        ],
+                        backgroundColor: ['#10b981', '#06b6d4', '#f59e0b', '#ef4444'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        const elBmi = document.getElementById('adminBmiDistChart');
+        if (elBmi) {
+            new Chart(elBmi.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Normal (<25)', 'Overweight (25–29.9)', 'Obese Cl.1 (30–34.9)', 'Obese Cl.2+ (≥35)'],
+                    datasets: [{
+                        data: [
+                            analytics.bmi_categories.normal,
+                            analytics.bmi_categories.overweight,
+                            analytics.bmi_categories.obese_1,
+                            analytics.bmi_categories.obese_2
+                        ],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#dc2626'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 600 } } } },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        const elModels = document.getElementById('adminModelsBarChart');
+        if (elModels) {
+            const modelNames = Object.keys(modelMetrics);
+            const accuracyVals = modelNames.map(k => modelMetrics[k].accuracy);
+            const rocAucVals = modelNames.map(k => modelMetrics[k].roc_auc);
+
+            new Chart(elModels.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: modelNames,
+                    datasets: [
+                        { label: 'Accuracy (%)', data: accuracyVals, backgroundColor: '#2563eb', borderRadius: 4 },
+                        { label: 'ROC-AUC (%)', data: rocAucVals, backgroundColor: '#8b5cf6', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { weight: 600 } } } },
+                    scales: {
+                        y: { min: 60, max: 100, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // 2. Universal "Any Data" Explorer Engine (When on Explorer Topic)
+    // -------------------------------------------------------------------
+    function updateUniversalExplorer() {
+        const featureSelect = document.getElementById('featureSelector');
+        if (!featureSelect) return;
+
+        const featureKey = featureSelect.value;
+        const cohortKey = document.getElementById('cohortFilter').value;
+        const meta = featureMetadata[featureKey] || { name: featureKey, unit: '', target: 'N/A', color: '#2563eb' };
+
+        let filtered = allRecords;
+        if (cohortKey === 'registered') {
+            filtered = allRecords.filter(r => r.source_type === 'Registered');
+        } else if (cohortKey === 'guest') {
+            filtered = allRecords.filter(r => r.source_type === 'Guest');
+        } else if (cohortKey === 'high_risk') {
+            filtered = allRecords.filter(r => r.prediction === 1);
+        } else if (cohortKey === 'low_risk') {
+            filtered = allRecords.filter(r => r.prediction === 0);
+        } else if (cohortKey === 'female') {
+            filtered = allRecords.filter(r => r.gender === 'Female');
+        } else if (cohortKey === 'male') {
+            filtered = allRecords.filter(r => r.gender === 'Male');
+        }
+
+        const vals = filtered
+            .map(r => r[featureKey])
+            .filter(v => v !== null && v !== undefined && (!['insulin', 'skin_thickness', 'pregnancies'].includes(featureKey) ? v > 0 : v >= 0));
+
+        const countBadge = document.getElementById('explorerCountBadge');
+        if (countBadge) countBadge.innerText = `${vals.length} Sample(s)`;
+
+        const chartTitle = document.getElementById('explorerChartTitle');
+        if (chartTitle) chartTitle.innerText = `${meta.name} Distribution (${meta.unit})`;
+
+        const chartSub = document.getElementById('explorerChartSubtitle');
+        if (chartSub) chartSub.innerText = `Frequency breakdown across ${vals.length} evaluated patient record(s)`;
+
+        const statMean = document.getElementById('statMean');
+        const statRange = document.getElementById('statRange');
+        const statDisparity = document.getElementById('statDisparity');
+        const statTarget = document.getElementById('statTarget');
+        const statUnit = document.getElementById('statUnit');
+
+        if (statUnit) statUnit.innerText = `Average for selected cohort (${meta.unit})`;
+        if (statTarget) statTarget.innerText = meta.target;
+
+        if (vals.length === 0) {
+            if (statMean) statMean.innerText = 'N/A';
+            if (statRange) statRange.innerText = 'N/A';
+            if (statDisparity) statDisparity.innerText = 'N/A';
+            return;
+        }
+
+        const sum = vals.reduce((a, b) => a + b, 0);
+        const mean = (sum / vals.length).toFixed(1);
+        const minVal = Math.min(...vals).toFixed(1);
+        const maxVal = Math.max(...vals).toFixed(1);
+
+        if (statMean) statMean.innerText = `${mean} ${meta.unit}`;
+        if (statRange) statRange.innerText = `${minVal} – ${maxVal} ${meta.unit}`;
+
+        const highVals = filtered.filter(r => r.prediction === 1).map(r => r[featureKey]).filter(v => v !== null && v !== undefined);
+        const lowVals = filtered.filter(r => r.prediction === 0).map(r => r[featureKey]).filter(v => v !== null && v !== undefined);
+        const highMean = highVals.length ? (highVals.reduce((a, b) => a + b, 0) / highVals.length).toFixed(1) : '--';
+        const lowMean = lowVals.length ? (lowVals.reduce((a, b) => a + b, 0) / lowVals.length).toFixed(1) : '--';
+
+        if (statDisparity) statDisparity.innerText = `${highMean} vs ${lowMean}`;
+
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        let numBins = 5;
+        let step = (max - min) / numBins;
+
+        if (step === 0) {
+            step = 1;
+            numBins = 1;
+        }
+
+        const binLabels = [];
+        const binCounts = new Array(numBins).fill(0);
+
+        for (let i = 0; i < numBins; i++) {
+            const start = (min + i * step).toFixed(1);
+            const end = (min + (i + 1) * step).toFixed(1);
+            binLabels.push(`${start} – ${end}`);
+        }
+
+        vals.forEach(v => {
+            let idx = Math.floor((v - min) / step);
+            if (idx >= numBins) idx = numBins - 1;
+            if (idx < 0) idx = 0;
+            binCounts[idx]++;
+        });
+
+        const ctxExpEl = document.getElementById('universalExplorerChart');
+        if (!ctxExpEl) return;
+        const ctxExp = ctxExpEl.getContext('2d');
+        if (universalChartInstance) {
+            universalChartInstance.destroy();
+        }
+
+        universalChartInstance = new Chart(ctxExp, {
+            type: 'bar',
+            data: {
+                labels: binLabels,
+                datasets: [{
+                    label: `Patients (${meta.name})`,
+                    data: binCounts,
+                    backgroundColor: meta.color,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        ticks: { precision: 0 }, 
+                        grid: { color: '#f1f5f9' },
+                        title: { display: true, text: 'Number of Patients', font: { weight: 600 } }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        title: { display: true, text: `${meta.name} Interval (${meta.unit})`, font: { weight: 600 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // -------------------------------------------------------------------
+    // 3. Client-Side Instant Table Search & Filter
+    // -------------------------------------------------------------------
+    function filterAdminTable(tableId, query, countBadgeId) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        const rows = table.querySelectorAll('tbody tr');
+        const q = (query || '').toLowerCase().trim();
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            const rowText = row.innerText.toLowerCase();
+            if (!q || rowText.includes(q)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        if (countBadgeId) {
+            const badge = document.getElementById(countBadgeId);
+            if (badge) {
+                if (!q) {
+                    badge.innerText = `${rows.length} Total Records`;
+                } else {
+                    badge.innerText = `${visibleCount} of ${rows.length} Found`;
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

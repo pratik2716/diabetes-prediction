@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - DiaPredict Pro{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card-modern animate-slide-up">
+        <div class="auth-card-header text-center">
+            <div class="auth-brand-badge">
+                <span class="auth-brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </span>
+            </div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to access your personal health evaluations.</p>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST" class="auth-form-modern">
+            <div class="auth-input-group">
+                <label for="login_id">Username or Email</label>
+                <div class="input-icon-field">
+                    <span class="field-icon">👤</span>
+                    <input type="text" class="styled-input-auth" id="login_id" name="login_id" 
+                           placeholder="Enter your username or email" required autofocus>
+                </div>
+            </div>
+
+            <div class="auth-input-group">
+                <label for="password">Password</label>
+                <div class="input-icon-field">
+                    <span class="field-icon">🔒</span>
+                    <input type="password" class="styled-input-auth" id="password" name="password" 
+                           placeholder="Enter your password" required>
+                    <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-action-area">
+                <button type="submit" class="btn btn-primary btn-auth-submit w-100">
+                    Sign In to Account
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-card-footer text-center">
+            <p class="footer-prompt">
+                Don't have an account yet? 
+                <a href="{{ url_for('register') }}" class="auth-accent-link"><strong>Create Account</strong></a>
+            </p>
+            <p class="footer-guest-link">
+                <a href="{{ url_for('home') }}" class="text-muted">&larr; Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.innerText = '🙈';
+        } else {
+            input.type = 'password';
+            btn.innerText = '👁️';
+        }
+    }
+</script>
+{% endblock %}
