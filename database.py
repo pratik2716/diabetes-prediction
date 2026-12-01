@@ -425,8 +425,12 @@ def admin_purge_evaluations(scope: str = "all") -> int:
             cursor.execute("DELETE FROM guest_predictions")
             deleted += cursor.rowcount
         if scope == "all":
-            cursor.execute("DELETE FROM prediction_history")
-            cursor.execute("DELETE FROM sqlite_sequence WHERE name IN ('user_predictions', 'guest_predictions', 'prediction_history')")
+            cursor.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prediction_history'")
+            if cursor.fetchone():
+                cursor.execute("DELETE FROM prediction_history")
+            cursor.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'")
+            if cursor.fetchone():
+                cursor.execute("DELETE FROM sqlite_sequence WHERE name IN ('user_predictions', 'guest_predictions', 'prediction_history')")
         conn.commit()
         return deleted
 

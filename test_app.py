@@ -29,8 +29,10 @@ class DiaPredictProComprehensiveTests(unittest.TestCase):
         with database.get_db() as conn:
             conn.execute("DELETE FROM user_predictions")
             conn.execute("DELETE FROM guest_predictions")
-            conn.execute("DELETE FROM prediction_history")
-            conn.execute("DELETE FROM sqlite_sequence WHERE name IN ('user_predictions', 'guest_predictions', 'prediction_history')")
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prediction_history'").fetchone():
+                conn.execute("DELETE FROM prediction_history")
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'").fetchone():
+                conn.execute("DELETE FROM sqlite_sequence WHERE name IN ('user_predictions', 'guest_predictions', 'prediction_history')")
             conn.execute("DELETE FROM users WHERE is_admin != 1 AND username != 'pratik@2716'")
             conn.commit()
 
