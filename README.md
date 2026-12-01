@@ -1,5 +1,8 @@
 # 🩺 DiaPredict Pro — Clinical Health Intelligence Platform
 
+[![CI](https://github.com/pratik2716/diabetes-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/pratik2716/diabetes-prediction/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A production-grade Machine Learning clinical decision support platform designed to evaluate type-2 diabetes risk based on patient metabolic and physiological biomarkers, deliver actionable lifestyle/dietary guidance, and preserve longitudinal patient evaluation history.
 
 ---
@@ -75,3 +78,27 @@ Open **`http://127.0.0.1:5000`** in your browser.
   - **Password**: `12345`
 - The system automatically detects administrator privilege and opens the **Admin Command Center** (`/admin`).
 - Scroll to **Topic 6** to update the admin username and password at any time.
+
+---
+
+## 📁 Project Structure
+
+```text
+diabetes-prediction/
+├── .github/                  # CI workflow, issue & PR templates
+├── app.py                    # Flask web platform & inference routes
+├── database.py               # SQLite schema, auth & guest migration layer
+├── recommendations.py        # Personalized metabolic & lifestyle guidance
+├── train_model.py            # Model training script
+├── train_and_evaluate.py     # Evaluation & benchmark metrics generator
+├── test_app.py               # Comprehensive unit & integration test suite
+├── requirements.txt          # Python dependencies
+├── Procfile                  # Deployment process declaration
+├── diagrams/                 # System architecture, DFD & UML diagrams
+├── docs/                     # Project synopsis & formatted report documents
+├── static/                   # Stylesheets & frontend scripts
+└── templates/                # Jinja2 HTML templates
+```
+
+## 📄 License
+Released under the [MIT License](LICENSE).
